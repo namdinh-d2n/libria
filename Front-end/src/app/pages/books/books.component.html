@@ -1,0 +1,284 @@
+<div class="container-fluid py-4">
+  <!-- Toast Alert -->
+  <div *ngIf="alertMessage" class="alert alert-{{ alertType }} alert-dismissible fade show shadow-sm" role="alert">
+    <i class="bi bi-info-circle-fill me-2"></i>{{ alertMessage }}
+    <button type="button" class="btn-close" (click)="alertMessage = ''"></button>
+  </div>
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h3 class="fw-bold text-dark mb-1">
+        <i class="bi bi-journal-bookmark text-primary me-2"></i>Quản Lý Kho & Danh Mục Sách
+      </h3>
+      <p class="text-muted mb-0">Quản lý toàn bộ đầu sách, phân loại thể loại và mã vạch cuốn sách</p>
+    </div>
+    <button class="btn btn-primary d-flex align-items-center gap-2 shadow-sm" (click)="openCreateModal()">
+      <i class="bi bi-plus-circle-fill"></i> Thêm Đầu Sách Mới
+    </button>
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div class="card card-custom p-3 mb-4">
+    <div class="row g-3 align-items-center">
+      <div class="col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0 text-muted">
+            <i class="bi bi-search"></i>
+          </span>
+          <input type="text"
+                 class="form-control border-start-0 ps-0"
+                 placeholder="Tìm theo tên sách, ISBN, tác giả..."
+                 [(ngModel)]="searchQuery"
+                 (keyup.enter)="loadData()">
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <select class="form-select" [(ngModel)]="selectedCategoryId" (change)="loadData()">
+          <option [ngValue]="0">Tất cả thể loại</option>
+          <option *ngFor="let cat of categories" [ngValue]="cat.categoryId">{{ cat.categoryName }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <div class="form-check form-switch pt-2">
+          <input class="form-check-input" type="checkbox" id="availSwitch" [(ngModel)]="onlyAvailable" (change)="loadData()">
+          <label class="form-check-label small fw-semibold" for="availSwitch">Chỉ sách sẵn sàng</label>
+        </div>
+      </div>
+
+      <div class="col-md-2 text-end">
+        <button class="btn btn-secondary w-100" (click)="loadData()">
+          <i class="bi bi-funnel-fill"></i> Lọc
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Books Table -->
+  <div class="card card-custom">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 80px;">Bìa</th>
+            <th>Tên Sách & ISBN</th>
+            <th>Tác Giả & Thể Loại</th>
+            <th>NXB & Năm</th>
+            <th class="text-center">Số Bản Sao</th>
+            <th class="text-center">Trạng Thái Kho</th>
+            <th class="text-end">Hành Động</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let book of books">
+            <td>
+              <img [src]="book.imageUrl || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=100'"
+                   class="rounded shadow-sm object-fit-cover"
+                   style="width: 50px; height: 68px;"
+                   alt="Book cover">
+            </td>
+            <td>
+              <div class="fw-bold text-dark fs-6">{{ book.title }}</div>
+              <small class="text-muted"><i class="bi bi-upc-scan me-1"></i>ISBN: <code>{{ book.isbn }}</code></small>
+            </td>
+            <td>
+              <div class="fw-semibold text-secondary">{{ book.authorName }}</div>
+              <span class="badge bg-light text-primary border">{{ book.categoryName }}</span>
+            </td>
+            <td>
+              <div class="small">{{ book.publisherName }}</div>
+              <small class="text-muted">{{ book.publishYear }} ({{ book.pageCount }} trang)</small>
+            </td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-outline-primary" (click)="openCopiesModal(book)" title="Xem và thêm mã bản sao">
+                <i class="bi bi-qr-code"></i> {{ book.totalCopies }} cuốn
+              </button>
+            </td>
+            <td class="text-center">
+              <span *ngIf="book.availableCopies > 0" class="badge badge-available px-3 py-2 rounded-pill">
+                <i class="bi bi-check-circle me-1"></i>Còn {{ book.availableCopies }} cuốn
+              </span>
+              <span *ngIf="book.availableCopies === 0" class="badge badge-overdue px-3 py-2 rounded-pill">
+                <i class="bi bi-x-circle me-1"></i>Hết sách
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-info" (click)="openCopiesModal(book)" title="Quản lý bản sao / Barcode">
+                  <i class="bi bi-upc"></i>
+                </button>
+                <button class="btn btn-outline-primary" (click)="openEditModal(book)" title="Sửa thông tin">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+                <button class="btn btn-outline-danger" (click)="deleteBook(book)" title="Xóa">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="books.length === 0 && !loading">
+            <td colspan="7" class="text-center py-5 text-muted">
+              <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+              Không tìm thấy đầu sách nào phù hợp với bộ lọc.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Thêm / Sửa Sách -->
+<div *ngIf="showBookModal" class="modal-backdrop fade show"></div>
+<div *ngIf="showBookModal" class="modal fade show d-block" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-book me-2"></i>{{ isEditing ? 'Chỉnh Sửa Đầu Sách' : 'Thêm Đầu Sách Mới' }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeBookModal()"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form (ngSubmit)="saveBook()">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Tên sách <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" [(ngModel)]="currentBook.title" name="title" required placeholder="Nhập tên sách...">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Mã ISBN <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" [(ngModel)]="currentBook.isbn" name="isbn" required placeholder="978-...">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Thể loại</label>
+              <select class="form-select" [(ngModel)]="currentBook.categoryId" name="categoryId">
+                <option *ngFor="let c of categories" [ngValue]="c.categoryId">{{ c.categoryName }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Tác giả</label>
+              <select class="form-select" [(ngModel)]="currentBook.authorId" name="authorId">
+                <option *ngFor="let a of authors" [ngValue]="a.authorId">{{ a.authorName }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Nhà xuất bản</label>
+              <select class="form-select" [(ngModel)]="currentBook.publisherId" name="publisherId">
+                <option *ngFor="let p of publishers" [ngValue]="p.publisherId">{{ p.publisherName }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Năm xuất bản</label>
+              <input type="number" class="form-control" [(ngModel)]="currentBook.publishYear" name="publishYear">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Số trang</label>
+              <input type="number" class="form-control" [(ngModel)]="currentBook.pageCount" name="pageCount">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Link ảnh bìa URL</label>
+              <input type="text" class="form-control" [(ngModel)]="currentBook.imageUrl" name="imageUrl" placeholder="https://...">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Mô tả nội dung tóm tắt</label>
+              <textarea class="form-control" rows="3" [(ngModel)]="currentBook.description" name="description" placeholder="Giới thiệu nội dung sách..."></textarea>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-light" (click)="closeBookModal()">Hủy Bỏ</button>
+            <button type="submit" class="btn btn-primary px-4">Lưu Thông Tin</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Quản Lý Bản Sao (Book Copies / Barcodes) -->
+<div *ngIf="showCopiesModal" class="modal-backdrop fade show"></div>
+<div *ngIf="showCopiesModal && selectedBookForCopies" class="modal fade show d-block" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-upc-scan me-2"></i>Quản Lý Bản Sao Cuốn Sách: {{ selectedBookForCopies.title }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeCopiesModal()"></button>
+      </div>
+      <div class="modal-body p-4">
+        <!-- Add copy form -->
+        <div class="card p-3 mb-4 bg-light border-0">
+          <h6 class="fw-bold mb-2"><i class="bi bi-plus-lg text-primary me-1"></i> Thêm Mã Vạch Cuốn Sách Mới</h6>
+          <div class="row g-2 align-items-center">
+            <div class="col-md-6">
+              <input type="text" class="form-control" placeholder="Mã Barcode (VD: BC-0001-02)" [(ngModel)]="newBarcode">
+            </div>
+            <div class="col-md-4">
+              <input type="text" class="form-control" placeholder="Vị trí kệ sách (VD: Kệ IT-01)" [(ngModel)]="newLocation">
+            </div>
+            <div class="col-md-2">
+              <button class="btn btn-primary w-100" (click)="addCopy()">
+                <i class="bi bi-plus-circle"></i> Thêm
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Copies list table -->
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>STT</th>
+                <th>Mã Barcode / QR</th>
+                <th>Vị Trí Kệ Sách</th>
+                <th>Trạng Thái</th>
+                <th class="text-end">Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let copy of selectedBookForCopies.copies; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>
+                  <span class="badge bg-light text-dark border px-2 py-1 fs-6">
+                    <i class="bi bi-upc me-1"></i>{{ copy.barcode }}
+                  </span>
+                </td>
+                <td><i class="bi bi-geo-alt text-muted me-1"></i>{{ copy.location || 'Kệ A1' }}</td>
+                <td>
+                  <span [ngClass]="{
+                    'badge-available': copy.status === 'Sẵn sàng',
+                    'badge-borrowed': copy.status === 'Đang mượn',
+                    'badge-overdue': copy.status === 'Mất',
+                    'badge-maintenance': copy.status === 'Bảo trì'
+                  }" class="badge px-3 py-1 rounded-pill">
+                    {{ copy.status }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-danger"
+                          [disabled]="copy.status === 'Đang mượn'"
+                          (click)="deleteCopy(copy)"
+                          title="Xóa bản sao">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeCopiesModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,238 @@
+<div class="container-fluid py-4">
+  <!-- Toast Alert -->
+  <div *ngIf="alertMessage" class="alert alert-{{ alertType }} alert-dismissible fade show shadow-sm" role="alert">
+    <i class="bi bi-info-circle-fill me-2"></i>{{ alertMessage }}
+    <button type="button" class="btn-close" (click)="alertMessage = ''"></button>
+  </div>
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h3 class="fw-bold text-dark mb-1">
+        <i class="bi bi-person-vcard text-primary me-2"></i>Quản Lý Độc Giả & Thẻ Thư Viện
+      </h3>
+      <p class="text-muted mb-0">Quản lý định mức mượn (Học sinh 3 cuốn / Giáo viên 5 cuốn), trạng thái thẻ và tiền phạt</p>
+    </div>
+    <button class="btn btn-primary d-flex align-items-center gap-2 shadow-sm" (click)="openCreateModal()">
+      <i class="bi bi-person-plus-fill"></i> Cấp Thẻ Độc Giả Mới
+    </button>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="card card-custom p-3 mb-4">
+    <div class="row g-3 align-items-center">
+      <div class="col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0 text-muted">
+            <i class="bi bi-search"></i>
+          </span>
+          <input type="text"
+                 class="form-control border-start-0 ps-0"
+                 placeholder="Tìm theo mã thẻ (DG...), tên độc giả, email, SĐT..."
+                 [(ngModel)]="searchQuery"
+                 (keyup.enter)="loadData()">
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <select class="form-select" [(ngModel)]="selectedType" (change)="loadData()">
+          <option value="">Tất cả phân loại</option>
+          <option value="Học sinh">Học sinh (Tối đa 3 cuốn)</option>
+          <option value="Giáo viên">Giáo viên (Tối đa 5 cuốn)</option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <select class="form-select" [(ngModel)]="selectedStatus" (change)="loadData()">
+          <option value="">Tất cả trạng thái</option>
+          <option value="Hoạt động">Hoạt động</option>
+          <option value="Khóa">Bị khóa</option>
+        </select>
+      </div>
+
+      <div class="col-md-2 text-end">
+        <button class="btn btn-secondary w-100" (click)="loadData()">
+          <i class="bi bi-funnel-fill"></i> Lọc
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Readers Table -->
+  <div class="card card-custom">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Mã Thẻ</th>
+            <th>Họ & Tên</th>
+            <th>Email & SĐT</th>
+            <th>Phân Loại & Hạn Mức</th>
+            <th>Hạn Sử Dụng</th>
+            <th>Trạng Thái Thẻ</th>
+            <th>Tiền Nợ Phạt</th>
+            <th class="text-end">Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let reader of readers">
+            <td>
+              <span class="badge bg-light text-primary border px-2 py-1 fs-6 font-monospace">
+                <i class="bi bi-credit-card-2-front me-1"></i>{{ reader.cardNumber }}
+              </span>
+            </td>
+            <td>
+              <div class="fw-bold text-dark">{{ reader.fullName }}</div>
+              <small class="text-muted">Đang mượn: <span class="fw-bold text-primary">{{ reader.currentlyBorrowingCount }}/{{ reader.maxBorrowLimit }}</span> cuốn</small>
+            </td>
+            <td>
+              <div><i class="bi bi-envelope text-muted me-1"></i>{{ reader.email }}</div>
+              <small class="text-muted"><i class="bi bi-telephone text-muted me-1"></i>{{ reader.phone || 'Chưa cập nhật' }}</small>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="reader.readerType === 'Giáo viên' ? 'bg-primary' : 'bg-info text-dark'">
+                {{ reader.readerType }}
+              </span>
+              <div class="small text-muted mt-1">Hạn mức: {{ reader.maxBorrowLimit }} cuốn</div>
+            </td>
+            <td>
+              <div>{{ reader.expiryDate | date:'dd/MM/yyyy' }}</div>
+              <small class="text-muted">Cấp: {{ reader.issueDate | date:'dd/MM/yyyy' }}</small>
+            </td>
+            <td>
+              <span class="badge px-3 py-1 rounded-pill"
+                    [ngClass]="reader.cardStatus === 'Hoạt động' ? 'badge-available' : 'badge-overdue'">
+                <i class="bi" [ngClass]="reader.cardStatus === 'Hoạt động' ? 'bi-check-circle' : 'bi-lock-fill'"></i>
+                {{ reader.cardStatus }}
+              </span>
+            </td>
+            <td>
+              <span *ngIf="reader.debtAmount > 0" class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                {{ reader.debtAmount | number }} đ
+              </span>
+              <span *ngIf="reader.debtAmount === 0" class="text-success small fw-semibold">
+                <i class="bi bi-check2"></i> Không nợ
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button *ngIf="reader.debtAmount > 0"
+                        class="btn btn-outline-warning"
+                        (click)="openPayModal(reader)"
+                        title="Thu tiền phạt">
+                  <i class="bi bi-cash-coin"></i> Thu Phạt
+                </button>
+                <button class="btn btn-outline-success"
+                        (click)="extendCard(reader)"
+                        title="Gia hạn thẻ thêm 12 tháng">
+                  <i class="bi bi-calendar-plus"></i>
+                </button>
+                <button class="btn"
+                        [ngClass]="reader.cardStatus === 'Hoạt động' ? 'btn-outline-danger' : 'btn-outline-success'"
+                        (click)="toggleCardStatus(reader)"
+                        [title]="reader.cardStatus === 'Hoạt động' ? 'Khóa thẻ' : 'Mở khóa thẻ'">
+                  <i class="bi" [ngClass]="reader.cardStatus === 'Hoạt động' ? 'bi-lock-fill' : 'bi-unlock-fill'"></i>
+                </button>
+                <button class="btn btn-outline-primary"
+                        (click)="openEditModal(reader)"
+                        title="Sửa thông tin">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="readers.length === 0 && !loading">
+            <td colspan="8" class="text-center py-5 text-muted">
+              <i class="bi bi-people fs-1 d-block mb-2 text-muted"></i>
+              Không tìm thấy độc giả nào phù hợp.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Thêm / Sửa Độc Giả -->
+<div *ngIf="showReaderModal" class="modal-backdrop fade show"></div>
+<div *ngIf="showReaderModal" class="modal fade show d-block" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-person-badge me-2"></i>{{ isEditing ? 'Chỉnh Sửa Thông Tin Độc Giả' : 'Cấp Thẻ Độc Giả Mới' }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeReaderModal()"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form (ngSubmit)="saveReader()">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Họ và Tên <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" [(ngModel)]="currentReader.fullName" name="fullName" required placeholder="Nguyễn Văn A...">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" [(ngModel)]="currentReader.email" name="email" required placeholder="email@thuvien.edu.vn">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Số Điện Thoại</label>
+            <input type="text" class="form-control" [(ngModel)]="currentReader.phone" name="phone" placeholder="0901234567">
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Phân Loại Nhóm</label>
+              <select class="form-select" [(ngModel)]="currentReader.readerType" name="readerType">
+                <option value="Học sinh">Học sinh (Max 3 cuốn / 14 ngày)</option>
+                <option value="Giáo viên">Giáo viên (Max 5 cuốn / 30 ngày)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Trạng Thái Thẻ</label>
+              <select class="form-select" [(ngModel)]="currentReader.cardStatus" name="cardStatus">
+                <option value="Hoạt động">Hoạt động</option>
+                <option value="Khóa">Bị khóa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-light" (click)="closeReaderModal()">Hủy Bỏ</button>
+            <button type="submit" class="btn btn-primary px-4">Lưu Thẻ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Thu Phạt -->
+<div *ngIf="showPayModal" class="modal-backdrop fade show"></div>
+<div *ngIf="showPayModal && selectedReaderForPay" class="modal fade show d-block" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-cash-stack me-2"></i>Thu Tiền Phạt Độc Giả
+        </h5>
+        <button type="button" class="btn-close" (click)="closePayModal()"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p>Độc giả: <strong>{{ selectedReaderForPay.fullName }}</strong> (Mã thẻ: <code>{{ selectedReaderForPay.cardNumber }}</code>)</p>
+        <p class="text-danger fw-bold fs-5">Tổng tiền nợ phạt: {{ selectedReaderForPay.debtAmount | number }} đ</p>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Số tiền thu thực tế (VNĐ)</label>
+          <input type="number" class="form-control form-control-lg" [(ngModel)]="payAmount">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" (click)="closePayModal()">Hủy</button>
+        <button type="button" class="btn btn-success px-4" (click)="confirmPayDebt()">Xác Nhận Đã Thu Tiền</button>
+      </div>
+    </div>
+  </div>
+</div>

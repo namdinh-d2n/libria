@@ -1,0 +1,229 @@
+<div class="container-fluid py-4">
+  <!-- Header Bar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h3 class="fw-bold text-dark mb-1">
+        <i class="bi bi-speedometer2 text-primary me-2"></i>Tổng Quan Thư Viện
+      </h3>
+      <p class="text-muted mb-0">Theo dõi hoạt động mượn trả, kho sách và độc giả trong thời gian thực</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="loadData()">
+        <i class="bi bi-arrow-clockwise"></i> Làm mới
+      </button>
+      <button class="btn btn-primary d-flex align-items-center gap-2 shadow-sm" (click)="exportReport()">
+        <i class="bi bi-printer"></i> Xuất Báo Cáo
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-2 text-muted">Đang tải dữ liệu báo cáo...</p>
+  </div>
+
+  <div *ngIf="!loading && summary">
+    <!-- 4 Main KPI Cards -->
+    <div class="row g-3 mb-4">
+      <!-- Total Books -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card card-custom p-3 border-start border-4 border-primary h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Đầu Sách & Bản Sao</span>
+              <h3 class="fw-bold text-dark mt-1 mb-0">{{ summary.totalBooks }} <span class="fs-6 fw-normal text-muted">đầu sách</span></h3>
+              <small class="text-success fw-medium">
+                <i class="bi bi-check2-circle"></i> {{ summary.availableCopies }}/{{ summary.totalBookCopies }} bản sẵn sàng
+              </small>
+            </div>
+            <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-4 fs-3">
+              <i class="bi bi-book-half"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Readers -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card card-custom p-3 border-start border-4 border-info h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Độc Giả Thư Viện</span>
+              <h3 class="fw-bold text-dark mt-1 mb-0">{{ summary.totalReaders }}</h3>
+              <small class="text-muted">Học sinh & Giáo viên</small>
+            </div>
+            <div class="p-3 bg-info bg-opacity-10 text-info rounded-4 fs-3">
+              <i class="bi bi-people-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Borrowings -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card card-custom p-3 border-start border-4 border-warning h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Sách Đang Mượn</span>
+              <h3 class="fw-bold text-dark mt-1 mb-0">{{ summary.activeBorrowings }}</h3>
+              <small class="text-warning fw-medium">Đang trong thời hạn lưu hành</small>
+            </div>
+            <div class="p-3 bg-warning bg-opacity-10 text-warning rounded-4 fs-3">
+              <i class="bi bi-arrow-left-right"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overdue Books -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card card-custom p-3 border-start border-4 border-danger h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Sách Quá Hạn</span>
+              <h3 class="fw-bold text-danger mt-1 mb-0">{{ summary.overdueBorrowings }}</h3>
+              <small class="text-danger fw-semibold">Phạt trễ: {{ summary.totalFineCollected | number }} đ</small>
+            </div>
+            <div class="p-3 bg-danger bg-opacity-10 text-danger rounded-4 fs-3">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts & Analytics Section -->
+    <div class="row g-4 mb-4">
+      <!-- Monthly Borrow/Return Chart -->
+      <div class="col-lg-8">
+        <div class="card card-custom p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">
+              <i class="bi bi-bar-chart-line text-primary me-2"></i>Lưu Lượng Mượn - Trả Theo Tháng
+            </h5>
+            <span class="badge bg-light text-muted border">6 tháng gần nhất</span>
+          </div>
+
+          <div class="chart-container py-3">
+            <div class="d-flex justify-content-between align-items-end h-100 gap-3" style="height: 220px;">
+              <div *ngFor="let stat of summary.monthlyBorrowStats" class="d-flex flex-column align-items-center flex-fill">
+                <div class="d-flex align-items-end gap-1 w-100 justify-content-center" style="height: 180px;">
+                  <!-- Borrow Bar -->
+                  <div class="bar-borrow bg-primary rounded-top"
+                       [style.height.%]="stat.borrowCount * 3"
+                       [title]="'Mượn: ' + stat.borrowCount + ' cuốn'">
+                    <span class="bar-label">{{ stat.borrowCount }}</span>
+                  </div>
+                  <!-- Return Bar -->
+                  <div class="bar-return bg-success rounded-top"
+                       [style.height.%]="stat.returnCount * 3"
+                       [title]="'Trả: ' + stat.returnCount + ' cuốn'">
+                    <span class="bar-label">{{ stat.returnCount }}</span>
+                  </div>
+                </div>
+                <span class="small text-muted mt-2 fw-medium">{{ stat.monthName }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-center gap-4 mt-2">
+            <div class="d-flex align-items-center gap-2">
+              <div class="legend-box bg-primary"></div>
+              <small class="text-muted fw-semibold">Lượt Mượn</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <div class="legend-box bg-success"></div>
+              <small class="text-muted fw-semibold">Lượt Trả</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Distribution -->
+      <div class="col-lg-4">
+        <div class="card card-custom p-4 h-100">
+          <h5 class="fw-bold mb-3">
+            <i class="bi bi-pie-chart text-primary me-2"></i>Cơ Cấu Thể Loại Sách
+          </h5>
+          <div class="d-flex flex-column gap-3 mt-2">
+            <div *ngFor="let cat of summary.booksByCategory">
+              <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span>{{ cat.categoryName }}</span>
+                <span class="text-primary">{{ cat.bookCount }} đầu sách</span>
+              </div>
+              <div class="progress" style="height: 8px;">
+                <div class="progress-bar bg-primary"
+                     [style.width.%]="(cat.bookCount / summary.totalBooks) * 100"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-top">
+            <a routerLink="/books" class="btn btn-light w-100 text-primary fw-semibold d-flex justify-content-between align-items-center">
+              <span>Xem toàn bộ kho sách</span>
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overdue Alerts Table -->
+    <div class="card card-custom p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h5 class="fw-bold text-danger mb-1">
+            <i class="bi bi-bell-fill me-2"></i>Danh Sách Cảnh Báo Sách Quá Hạn
+          </h5>
+          <small class="text-muted">Cần liên hệ độc giả để thu hồi và tính phí phạt theo quy định (5.000đ/ngày)</small>
+        </div>
+        <a routerLink="/borrow-return" class="btn btn-sm btn-outline-danger">
+          <i class="bi bi-box-arrow-in-right"></i> Vào màn hình Trả sách
+        </a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Mã Phiếu</th>
+              <th>Độc Giả</th>
+              <th>Mã Thẻ</th>
+              <th>Tên Sách</th>
+              <th>Mã Barcode</th>
+              <th>Hạn Trả</th>
+              <th>Trễ Hạn</th>
+              <th>Phạt Tạm Tính</th>
+              <th class="text-end">Thao Tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let alert of summary.overdueAlerts">
+              <td><span class="badge bg-secondary">{{ alert.slipCode }}</span></td>
+              <td class="fw-semibold">{{ alert.readerName }}</td>
+              <td><code>{{ alert.cardNumber }}</code></td>
+              <td class="fw-medium text-dark">{{ alert.bookTitle }}</td>
+              <td><span class="badge bg-light text-dark border">{{ alert.barcode }}</span></td>
+              <td class="text-muted">{{ alert.dueDate | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="badge bg-danger">Quá {{ alert.overdueDays }} ngày</span>
+              </td>
+              <td class="text-danger fw-bold">{{ alert.estimatedFine | number }} đ</td>
+              <td class="text-end">
+                <a routerLink="/borrow-return" class="btn btn-sm btn-danger">
+                  <i class="bi bi-arrow-return-left"></i> Thu Hồi
+                </a>
+              </td>
+            </tr>
+            <tr *ngIf="summary.overdueAlerts.length === 0">
+              <td colspan="9" class="text-center py-4 text-success fw-semibold">
+                <i class="bi bi-check-circle-fill me-2"></i>Tuyệt vời! Hiện không có cuốn sách nào bị quá hạn.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

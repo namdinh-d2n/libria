@@ -1,0 +1,140 @@
+<div class="container-fluid py-4">
+  <!-- Hero Search Banner -->
+  <div class="card card-custom p-5 mb-4 text-center bg-primary text-white border-0 shadow-sm"
+       style="background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 50%, #0284c7 100%);">
+    <h2 class="fw-bold mb-2">Tra Cứu Danh Mục Sách Thư Viện Trực Tuyến</h2>
+    <p class="text-white-50 mb-4 max-w-xl mx-auto">
+      Khám phá hàng ngàn đầu sách công nghệ, văn học, khoa học và kinh tế. Kiểm tra trạng thái cuốn sách sẵn sàng trong thời gian thực.
+    </p>
+
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="input-group input-group-lg shadow-sm">
+          <input type="text"
+                 class="form-control border-0"
+                 placeholder="Nhập tên sách, tác giả, mã ISBN..."
+                 [(ngModel)]="searchQuery"
+                 (keyup.enter)="loadData()">
+          <button class="btn btn-warning px-4 fw-bold" (click)="loadData()">
+            <i class="bi bi-search me-1"></i> Tìm Kiếm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+      <button class="btn btn-sm rounded-pill"
+              [ngClass]="selectedCategoryId === 0 ? 'btn-light text-primary fw-bold' : 'btn-outline-light'"
+              (click)="selectedCategoryId = 0; loadData()">
+        Tất Cả Thể Loại
+      </button>
+      <button *ngFor="let cat of categories"
+              class="btn btn-sm rounded-pill"
+              [ngClass]="selectedCategoryId === cat.categoryId ? 'btn-light text-primary fw-bold' : 'btn-outline-light'"
+              (click)="selectedCategoryId = cat.categoryId; loadData()">
+        {{ cat.categoryName }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Books Grid -->
+  <div class="row g-4">
+    <div *ngFor="let book of books" class="col-xl-3 col-lg-4 col-md-6">
+      <div class="card card-custom h-100 book-card overflow-hidden">
+        <div class="position-relative book-cover-wrapper">
+          <img [src]="book.imageUrl || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500'"
+               class="card-img-top book-img"
+               alt="{{ book.title }}">
+          <span class="badge position-absolute top-0 end-0 m-2 px-3 py-2 rounded-pill shadow-sm"
+                [ngClass]="book.availableCopies > 0 ? 'badge-available' : 'badge-overdue'">
+            <i class="bi" [ngClass]="book.availableCopies > 0 ? 'bi-check-circle' : 'bi-x-circle'"></i>
+            {{ book.availableCopies > 0 ? 'Còn ' + book.availableCopies + ' cuốn' : 'Hết sách' }}
+          </span>
+        </div>
+
+        <div class="card-body d-flex flex-column p-3">
+          <span class="badge bg-light text-primary border align-self-start mb-2">{{ book.categoryName }}</span>
+          <h6 class="fw-bold text-dark mb-1 text-truncate-2" title="{{ book.title }}">{{ book.title }}</h6>
+          <p class="text-muted small mb-2"><i class="bi bi-pen me-1"></i>{{ book.authorName }}</p>
+
+          <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+            <small class="text-muted"><i class="bi bi-building me-1"></i>{{ book.publisherName }}</small>
+            <button class="btn btn-sm btn-outline-primary" (click)="viewDetail(book)">
+              <i class="bi bi-eye"></i> Chi Tiết
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="books.length === 0 && !loading" class="text-center py-5">
+    <i class="bi bi-search fs-1 d-block mb-2 text-muted"></i>
+    <p class="text-muted">Không tìm thấy cuốn sách nào khớp với từ khóa tìm kiếm.</p>
+  </div>
+</div>
+
+<!-- Modal Chi Tiết Sách -->
+<div *ngIf="selectedBook" class="modal-backdrop fade show"></div>
+<div *ngIf="selectedBook" class="modal fade show d-block" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-book-half me-2"></i>{{ selectedBook.title }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeDetail()"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row g-4">
+          <div class="col-md-4 text-center">
+            <img [src]="selectedBook.imageUrl || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500'"
+                 class="img-fluid rounded shadow"
+                 alt="Cover">
+          </div>
+          <div class="col-md-8">
+            <h4 class="fw-bold mb-2">{{ selectedBook.title }}</h4>
+            <p class="text-muted"><i class="bi bi-pen me-1"></i>Tác giả: <strong class="text-dark">{{ selectedBook.authorName }}</strong></p>
+
+            <div class="row g-2 small mb-3">
+              <div class="col-6">Thể loại: <strong class="text-primary">{{ selectedBook.categoryName }}</strong></div>
+              <div class="col-6">Mã ISBN: <code>{{ selectedBook.isbn }}</code></div>
+              <div class="col-6">Nhà xuất bản: <strong>{{ selectedBook.publisherName }}</strong></div>
+              <div class="col-6">Năm XB: <strong>{{ selectedBook.publishYear }}</strong> ({{ selectedBook.pageCount }} trang)</div>
+            </div>
+
+            <p class="text-secondary small">{{ selectedBook.description }}</p>
+
+            <h6 class="fw-bold mt-4 mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Vị Trí Các Bản Sao Trong Kho:</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered">
+                <thead class="table-light">
+                  <tr>
+                    <th>Mã Barcode</th>
+                    <th>Vị Trí Kệ</th>
+                    <th>Trạng Thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let copy of selectedBook.copies">
+                    <td><code>{{ copy.barcode }}</code></td>
+                    <td>{{ copy.location || 'Kệ A1' }}</td>
+                    <td>
+                      <span class="badge" [ngClass]="copy.status === 'Sẵn sàng' ? 'badge-available' : 'badge-borrowed'">
+                        {{ copy.status }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDetail()">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,6 @@
+Back-end/bin/
+Back-end/obj/
+Back-end/library.db*
+Front-end/node_modules/
+Front-end/dist/
+Front-end/.angular/

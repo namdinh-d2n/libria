@@ -1,0 +1,97 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="mb-4">
+    <h3 class="fw-bold text-dark mb-1">
+      <i class="bi bi-clock-history text-primary me-2"></i>Lịch Sử Mượn Trả Cá Nhân
+    </h3>
+    <p class="text-muted mb-0">Theo dõi danh sách các cuốn sách đang mượn, hạn trả và tình trạng phí phạt</p>
+  </div>
+
+  <!-- Profile Card -->
+  <div class="card card-custom p-4 mb-4 bg-light border-0">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="bg-primary text-white rounded-circle p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+          <i class="bi bi-person-fill"></i>
+        </div>
+        <div>
+          <h5 class="fw-bold text-dark mb-0">{{ authService.currentUser()?.fullName || 'Độc giả' }}</h5>
+          <div class="text-muted small">Mã thẻ: <code>{{ authService.currentUser()?.cardNumber || 'DG2026001' }}</code> | Phân loại: <strong>{{ authService.currentUser()?.readerType || 'Học sinh' }}</strong></div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-3">
+        <div class="text-center p-2 bg-white rounded border">
+          <small class="text-muted d-block">Sách Đang Mượn</small>
+          <strong class="text-primary fs-5">{{ slips.length }}</strong>
+        </div>
+        <div class="text-center p-2 bg-white rounded border">
+          <small class="text-muted d-block">Tiền Phạt Còn Nợ</small>
+          <strong class="text-danger fs-5">{{ (readerInfo?.debtAmount || 0) | number }} đ</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loans List -->
+  <div class="card card-custom">
+    <div class="card-header bg-white py-3 border-bottom">
+      <h6 class="fw-bold mb-0"><i class="bi bi-journal-check text-primary me-2"></i>Chi Tiết Các Lần Mượn Sách</h6>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Mã Phiếu</th>
+            <th>Ngày Mượn</th>
+            <th>Hạn Trả</th>
+            <th>Sách Mượn</th>
+            <th>Trạng Thái</th>
+            <th>Tiền Phạt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let slip of slips">
+            <td><span class="badge bg-secondary font-monospace">{{ slip.slipCode }}</span></td>
+            <td>{{ slip.borrowDate | date:'dd/MM/yyyy' }}</td>
+            <td class="fw-bold" [ngClass]="slip.status === 'Quá hạn' ? 'text-danger' : 'text-primary'">
+              {{ slip.dueDate | date:'dd/MM/yyyy' }}
+            </td>
+            <td>
+              <div *ngFor="let d of slip.details" class="py-1">
+                <strong>{{ d.copy?.book?.title || 'Sách Thư Viện' }}</strong>
+                <small class="text-muted ms-2">(Barcode: <code>{{ d.copy?.barcode }}</code>)</small>
+                <span *ngIf="d.isReturned" class="badge bg-success-subtle text-success ms-2">Đã trả</span>
+              </div>
+            </td>
+            <td>
+              <span class="badge px-3 py-1 rounded-pill"
+                    [ngClass]="{
+                      'badge-borrowed': slip.status === 'Đang mượn',
+                      'badge-overdue': slip.status === 'Quá hạn',
+                      'badge-available': slip.status === 'Đã trả'
+                    }">
+                {{ slip.status }}
+              </span>
+            </td>
+            <td>
+              <span *ngFor="let d of slip.details">
+                <span *ngIf="d.fineAmount > 0" class="badge bg-danger">
+                  {{ d.fineAmount | number }} đ
+                </span>
+              </span>
+            </td>
+          </tr>
+
+          <tr *ngIf="slips.length === 0 && !loading">
+            <td colspan="6" class="text-center py-5 text-muted">
+              <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+              Bạn hiện chưa có giao dịch mượn sách nào.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
