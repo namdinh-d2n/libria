@@ -6,111 +6,135 @@
   <!-- SIDEBAR NAVIGATION -->
   <aside class="sidebar bg-white border-end d-flex flex-column" [class.collapsed]="!isSidebarOpen">
     <!-- Brand -->
-    <div class="sidebar-brand d-flex align-items-center gap-2 p-3 border-bottom">
-      <div class="brand-icon bg-primary text-white rounded-3 p-2 d-flex align-items-center justify-content-center">
-        <i class="bi bi-book-half fs-4"></i>
+    <div class="sidebar-brand d-flex align-items-center gap-2 px-3 py-3 border-bottom">
+      <div class="brand-icon bg-primary text-white rounded-3 d-flex align-items-center justify-content-center">
+        <i class="bi bi-book-half fs-5"></i>
       </div>
       <div class="brand-text">
-        <h5 class="fw-bold mb-0 text-dark">LIBRIA</h5>
-        <small class="text-muted fw-semibold">Quản Lý Thư Viện</small>
+        <div class="fw-bold text-dark lh-1" style="font-size: 1.05rem;">Libria</div>
+        <small class="text-muted" style="font-size: 0.72rem;">THPT Nguyễn Du</small>
       </div>
     </div>
 
     <!-- Nav Links -->
-    <div class="sidebar-menu flex-grow-1 py-3">
-      <div class="menu-section-label px-3 mb-2 text-uppercase text-muted small fw-bold">Nghiệp Vụ Chính</div>
+    <div class="sidebar-menu flex-grow-1 py-3 px-2">
+      <!-- KHÔNG GIAN QUẢN LÝ -->
+      <ng-container *ngIf="authService.isLibrarianOrAdmin()">
+        <div class="menu-section-label px-2 mb-2 text-uppercase text-muted fw-bold">
+          KHÔNG GIAN QUẢN LÝ
+        </div>
+        <ul class="nav flex-column gap-1 mb-3">
+          <li class="nav-item">
+            <a routerLink="/dashboard" routerLinkActive="active" class="nav-link-custom">
+              <i class="bi bi-grid-1x2"></i>
+              <span>Tổng quan</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/books" routerLinkActive="active" class="nav-link-custom">
+              <i class="bi bi-journal-bookmark"></i>
+              <span>Danh mục sách</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/borrow-return" routerLinkActive="active" class="nav-link-custom">
+              <i class="bi bi-upc-scan"></i>
+              <span>Mượn - Trả</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/readers" routerLinkActive="active" class="nav-link-custom">
+              <i class="bi bi-person-vcard"></i>
+              <span>Độc giả & Thẻ</span>
+            </a>
+          </li>
+        </ul>
+      </ng-container>
 
-      <ul class="nav flex-column gap-1 px-2">
-        <li class="nav-item">
-          <a routerLink="/dashboard" routerLinkActive="active" class="nav-link-custom">
-            <i class="bi bi-speedometer2"></i>
-            <span>Tổng Quan Dashboard</span>
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a routerLink="/borrow-return" routerLinkActive="active" class="nav-link-custom">
-            <i class="bi bi-upc-scan"></i>
-            <span>Mượn - Trả Nhanh</span>
-            <span class="badge bg-danger-subtle text-danger ms-auto rounded-pill">Quét</span>
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a routerLink="/books" routerLinkActive="active" class="nav-link-custom">
-            <i class="bi bi-journal-bookmark"></i>
-            <span>Kho & Danh Mục Sách</span>
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a routerLink="/readers" routerLinkActive="active" class="nav-link-custom">
-            <i class="bi bi-person-vcard"></i>
-            <span>Quản Lý Độc Giả</span>
-          </a>
-        </li>
-
-        <div class="menu-section-label px-3 mt-3 mb-2 text-uppercase text-muted small fw-bold">Dành Cho Độc Giả</div>
-
+      <!-- KHÔNG GIAN ĐỘC GIẢ -->
+      <div class="menu-section-label px-2 mb-2 text-uppercase text-muted fw-bold">
+        KHÔNG GIAN ĐỘC GIẢ
+      </div>
+      <ul class="nav flex-column gap-1">
         <li class="nav-item">
           <a routerLink="/catalog" routerLinkActive="active" class="nav-link-custom">
             <i class="bi bi-search"></i>
-            <span>Tra Cứu Online</span>
+            <span>Tra cứu sách</span>
           </a>
         </li>
-
         <li class="nav-item">
           <a routerLink="/my-loans" routerLinkActive="active" class="nav-link-custom">
             <i class="bi bi-clock-history"></i>
-            <span>Lịch Sử Cá Nhân</span>
+            <span>Lịch sử mượn</span>
           </a>
         </li>
       </ul>
     </div>
 
-    <!-- Quick Role Switcher for Demo presentation -->
-    <div class="p-3 border-top bg-light">
-      <small class="text-muted fw-semibold d-block mb-1">Chuyển Vai Trò Test:</small>
-      <div class="btn-group btn-group-sm w-100">
-        <button class="btn"
-          [ngClass]="authService.currentUser()?.role === 'Librarian' ? 'btn-primary' : 'btn-outline-secondary'"
-          (click)="authService.switchDemoRole('Librarian')">
-          Thủ Thư
-        </button>
-        <button class="btn"
-          [ngClass]="authService.currentUser()?.role === 'Reader' ? 'btn-primary' : 'btn-outline-secondary'"
-          (click)="authService.switchDemoRole('Reader')">
-          Độc Giả
-        </button>
-        <button class="btn"
-          [ngClass]="authService.currentUser()?.role === 'Admin' ? 'btn-primary' : 'btn-outline-secondary'"
-          (click)="authService.switchDemoRole('Admin')">
-          Admin
-        </button>
+    <!-- Help Card & Role Switcher -->
+    <div class="p-3 mt-auto">
+      <div class="mint-card p-3 mb-3">
+        <div class="fw-bold text-dark small mb-1">
+          <i class="bi bi-life-preserver text-primary me-1"></i>Bạn cần hỗ trợ?
+        </div>
+        <div class="text-muted" style="font-size: 0.75rem;">
+          Hướng dẫn nghiệp vụ quét mã & quy định thư viện
+        </div>
+      </div>
+
+      <div class="border-top pt-2">
+        <small class="text-muted fw-semibold d-block mb-1" style="font-size: 0.72rem;">Chuyển Vai Trò Demo:</small>
+        <div class="btn-group btn-group-sm w-100">
+          <button class="btn"
+                  [ngClass]="authService.currentUser()?.role === 'Librarian' ? 'btn-primary' : 'btn-outline-secondary'"
+                  (click)="authService.switchDemoRole('Librarian')">
+            Thủ Thư
+          </button>
+          <button class="btn"
+                  [ngClass]="authService.currentUser()?.role === 'Reader' ? 'btn-primary' : 'btn-outline-secondary'"
+                  (click)="authService.switchDemoRole('Reader')">
+            Độc Giả
+          </button>
+          <button class="btn"
+                  [ngClass]="authService.currentUser()?.role === 'Admin' ? 'btn-primary' : 'btn-outline-secondary'"
+                  (click)="authService.switchDemoRole('Admin')">
+            Admin
+          </button>
+        </div>
       </div>
     </div>
   </aside>
 
   <!-- MAIN WRAPPER -->
   <div class="main-wrapper d-flex flex-column flex-grow-1">
-    <!-- TOP NAVBAR -->
-    <header
-      class="topbar bg-white border-bottom px-4 py-2 d-flex align-items-center justify-content-between sticky-top">
+    <!-- TOP HEADER (~56px) -->
+    <header class="topbar bg-white border-bottom px-4 d-flex align-items-center justify-content-between sticky-top">
       <div class="d-flex align-items-center gap-3">
         <button class="btn btn-light btn-sm d-md-none" (click)="toggleSidebar()">
           <i class="bi bi-list fs-5"></i>
         </button>
-        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
-          <i class="bi bi-database me-1"></i>MySQL 8.0 & .NET 10 API
-        </span>
+        <div class="small text-muted d-flex align-items-center gap-2">
+          <span>{{ authService.isLibrarianOrAdmin() ? 'Quản lý thư viện' : 'Không gian độc giả' }}</span>
+          <i class="bi bi-chevron-right" style="font-size: 0.7rem;"></i>
+          <span class="fw-semibold text-dark">THPT Nguyễn Du</span>
+        </div>
       </div>
 
-      <!-- User Profile & Action -->
+      <!-- Right Actions: Bell & User Badge -->
       <div class="d-flex align-items-center gap-3">
-        <div class="text-end d-none d-sm-block">
-          <div class="fw-bold text-dark small">{{ authService.currentUser()?.fullName || 'Người dùng' }}</div>
-          <small class="text-muted">Vai trò: <span class="badge bg-secondary">{{ authService.currentUser()?.role ||
-              'Librarian' }}</span></small>
+        <button class="btn btn-light btn-sm rounded-circle position-relative" title="Thông báo">
+          <i class="bi bi-bell"></i>
+          <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+        </button>
+
+        <div class="d-flex align-items-center gap-2 border rounded-pill px-3 py-1 bg-light">
+          <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold">
+            {{ (authService.currentUser()?.fullName || 'U').charAt(0) }}
+          </div>
+          <div class="lh-sm d-none d-sm-block">
+            <div class="fw-bold text-dark" style="font-size: 0.8rem;">{{ authService.currentUser()?.fullName || 'Người dùng' }}</div>
+            <div class="text-muted" style="font-size: 0.7rem;">{{ authService.currentUser()?.role }} · THPT Nguyễn Du</div>
+          </div>
         </div>
 
         <button class="btn btn-outline-danger btn-sm" (click)="logout()" title="Đăng xuất">
@@ -120,13 +144,8 @@
     </header>
 
     <!-- CONTENT BODY -->
-    <main class="content-body flex-grow-1 p-2 p-md-3">
+    <main class="content-body flex-grow-1 p-3 p-md-4">
       <router-outlet></router-outlet>
     </main>
-
-    <!-- FOOTER -->
-    <footer class="bg-white border-top py-3 px-4 text-center text-muted small">
-      Dự án Thực Hành Công Nghệ Phần Mềm — Hệ Thống Quản Lý Thư Viện Trực Tuyến LIBRIA (Angular + .NET + MySQL)
-    </footer>
   </div>
 </div>

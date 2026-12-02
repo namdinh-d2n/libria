@@ -1,77 +1,119 @@
-<div class="container-fluid py-4">
-  <!-- Hero Search Banner -->
-  <div class="card card-custom p-5 mb-4 text-center bg-primary text-white border-0 shadow-sm"
-       style="background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 50%, #0284c7 100%);">
-    <h2 class="fw-bold mb-2">Tra Cứu Danh Mục Sách Thư Viện Trực Tuyến</h2>
-    <p class="text-white-50 mb-4 max-w-xl mx-auto">
-      Khám phá hàng ngàn đầu sách công nghệ, văn học, khoa học và kinh tế. Kiểm tra trạng thái cuốn sách sẵn sàng trong thời gian thực.
-    </p>
+<div class="container-fluid py-2">
+  <!-- Mint Hero Search Banner (Figma Frame 04 / 17) -->
+  <div class="mint-card p-4 p-md-5 mb-4 border-0">
+    <div class="row align-items-center">
+      <div class="col-lg-8 mx-auto text-center">
+        <span class="badge bg-white text-primary border px-3 py-1 rounded-pill mb-2 fw-semibold">
+          Thư viện THPT Nguyễn Du
+        </span>
+        <h2 class="fw-bold text-dark mb-2">Mỗi cuốn sách, một thế giới mới.</h2>
+        <p class="text-muted mb-4">
+          Tra cứu nhanh đầu sách, kiểm tra số lượng bản sao sẵn sàng và vị trí kệ sách trong thời gian thực.
+        </p>
 
-    <div class="row justify-content-center">
-      <div class="col-md-8 col-lg-6">
-        <div class="input-group input-group-lg shadow-sm">
+        <div class="input-group input-group-lg shadow-sm bg-white rounded-3 p-1 border">
+          <span class="input-group-text bg-white border-0 text-muted">
+            <i class="bi bi-search"></i>
+          </span>
           <input type="text"
-                 class="form-control border-0"
+                 class="form-control border-0 shadow-none"
                  placeholder="Nhập tên sách, tác giả, mã ISBN..."
                  [(ngModel)]="searchQuery"
                  (keyup.enter)="loadData()">
-          <button class="btn btn-warning px-4 fw-bold" (click)="loadData()">
-            <i class="bi bi-search me-1"></i> Tìm Kiếm
+          <button class="btn btn-primary rounded-2 px-4 fw-semibold" (click)="loadData()">
+            Tìm kiếm
+          </button>
+        </div>
+
+        <!-- Quick-tag pills -->
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+          <button class="btn btn-sm rounded-pill"
+                  [ngClass]="selectedCategoryId === 0 ? 'btn-primary' : 'btn-white bg-white border text-muted'"
+                  (click)="selectedCategoryId = 0; loadData()">
+            Tất cả
+          </button>
+          <button *ngFor="let cat of categories"
+                  class="btn btn-sm rounded-pill"
+                  [ngClass]="selectedCategoryId === cat.categoryId ? 'btn-primary' : 'btn-white bg-white border text-muted'"
+                  (click)="selectedCategoryId = cat.categoryId; loadData()">
+            {{ cat.categoryName }}
           </button>
         </div>
       </div>
     </div>
-
-    <!-- Category Pills -->
-    <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
-      <button class="btn btn-sm rounded-pill"
-              [ngClass]="selectedCategoryId === 0 ? 'btn-light text-primary fw-bold' : 'btn-outline-light'"
-              (click)="selectedCategoryId = 0; loadData()">
-        Tất Cả Thể Loại
-      </button>
-      <button *ngFor="let cat of categories"
-              class="btn btn-sm rounded-pill"
-              [ngClass]="selectedCategoryId === cat.categoryId ? 'btn-light text-primary fw-bold' : 'btn-outline-light'"
-              (click)="selectedCategoryId = cat.categoryId; loadData()">
-        {{ cat.categoryName }}
-      </button>
-    </div>
   </div>
 
-  <!-- Books Grid -->
+  <!-- 2-Column Layout: Left Bộ lọc + Right 3-Column Book Grid -->
   <div class="row g-4">
-    <div *ngFor="let book of books" class="col-xl-3 col-lg-4 col-md-6">
-      <div class="card card-custom h-100 book-card overflow-hidden">
-        <div class="position-relative book-cover-wrapper">
-          <img [src]="book.imageUrl || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500'"
-               class="card-img-top book-img"
-               alt="{{ book.title }}">
-          <span class="badge position-absolute top-0 end-0 m-2 px-3 py-2 rounded-pill shadow-sm"
-                [ngClass]="book.availableCopies > 0 ? 'badge-available' : 'badge-overdue'">
-            <i class="bi" [ngClass]="book.availableCopies > 0 ? 'bi-check-circle' : 'bi-x-circle'"></i>
-            {{ book.availableCopies > 0 ? 'Còn ' + book.availableCopies + ' cuốn' : 'Hết sách' }}
-          </span>
-        </div>
+    <!-- Left Filter Card -->
+    <div class="col-lg-3">
+      <div class="card card-custom p-3">
+        <h6 class="fw-bold text-dark mb-3 d-flex align-items-center justify-content-between">
+          <span><i class="bi bi-funnel text-primary me-2"></i>Bộ lọc</span>
+          <button class="btn btn-link btn-sm p-0 text-decoration-none text-muted" (click)="selectedCategoryId = 0; searchQuery = ''; loadData()">Đặt lại</button>
+        </h6>
 
-        <div class="card-body d-flex flex-column p-3">
-          <span class="badge bg-light text-primary border align-self-start mb-2">{{ book.categoryName }}</span>
-          <h6 class="fw-bold text-dark mb-1 text-truncate-2" title="{{ book.title }}">{{ book.title }}</h6>
-          <p class="text-muted small mb-2"><i class="bi bi-pen me-1"></i>{{ book.authorName }}</p>
-
-          <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-            <small class="text-muted"><i class="bi bi-building me-1"></i>{{ book.publisherName }}</small>
-            <button class="btn btn-sm btn-outline-primary" (click)="viewDetail(book)">
-              <i class="bi bi-eye"></i> Chi Tiết
-            </button>
+        <div class="mb-3">
+          <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size: 0.72rem;">Danh mục</div>
+          <div class="form-check mb-1" *ngFor="let cat of categories">
+            <input class="form-check-input" type="radio" name="catFilter"
+                   [id]="'cat' + cat.categoryId"
+                   [checked]="selectedCategoryId === cat.categoryId"
+                   (change)="selectedCategoryId = cat.categoryId; loadData()">
+            <label class="form-check-label small" [for]="'cat' + cat.categoryId">
+              {{ cat.categoryName }}
+            </label>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div *ngIf="books.length === 0 && !loading" class="text-center py-5">
-    <i class="bi bi-search fs-1 d-block mb-2 text-muted"></i>
-    <p class="text-muted">Không tìm thấy cuốn sách nào khớp với từ khóa tìm kiếm.</p>
+    <!-- Right 3-Column Book Grid -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="small text-muted">
+          Hiển thị <strong class="text-dark">{{ books.length }}</strong> đầu sách
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div *ngFor="let book of books" class="col-xl-4 col-md-6">
+          <div class="card card-custom h-100 book-card overflow-hidden">
+            <div class="position-relative book-cover-wrapper">
+              <img [src]="book.imageUrl || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500'"
+                   class="card-img-top book-img"
+                   alt="{{ book.title }}">
+              <span class="badge position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill"
+                    [ngClass]="book.availableCopies > 0 ? 'badge-available' : 'badge-overdue'">
+                {{ book.availableCopies > 0 ? 'Sẵn sàng' : 'Hết sách' }}
+              </span>
+            </div>
+
+            <div class="card-body d-flex flex-column p-3">
+              <div class="text-uppercase text-primary fw-bold mb-1" style="font-size: 0.7rem;">
+                {{ book.categoryName }}
+              </div>
+              <h6 class="fw-bold text-dark mb-1 text-truncate-2" title="{{ book.title }}">{{ book.title }}</h6>
+              <p class="text-muted small mb-2">{{ book.authorName }}</p>
+
+              <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  Còn <strong>{{ book.availableCopies }}</strong> cuốn
+                </small>
+                <button class="btn btn-sm btn-outline-primary" (click)="viewDetail(book)">
+                  Chi tiết
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="books.length === 0 && !loading" class="text-center py-5 card card-custom">
+        <i class="bi bi-search fs-1 d-block mb-2 text-muted"></i>
+        <p class="text-muted mb-0">Không tìm thấy cuốn sách nào khớp với từ khóa tìm kiếm.</p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -90,25 +132,33 @@
         <div class="row g-4">
           <div class="col-md-4 text-center">
             <img [src]="selectedBook.imageUrl || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500'"
-                 class="img-fluid rounded shadow"
+                 class="img-fluid rounded shadow-sm"
                  alt="Cover">
           </div>
           <div class="col-md-8">
             <h4 class="fw-bold mb-2">{{ selectedBook.title }}</h4>
-            <p class="text-muted"><i class="bi bi-pen me-1"></i>Tác giả: <strong class="text-dark">{{ selectedBook.authorName }}</strong></p>
+            <p class="text-muted small mb-3">Tác giả: <strong class="text-dark">{{ selectedBook.authorName }}</strong></p>
+
+            <div class="mint-card p-3 mb-3 d-flex justify-content-between align-items-center">
+              <div>
+                <span class="fw-bold text-primary">{{ selectedBook.availableCopies }} bản Sẵn sàng</span>
+                <div class="small text-muted">Tổng số: {{ selectedBook.totalCopies }} bản tại thư viện</div>
+              </div>
+              <span class="badge badge-available px-3 py-2 rounded-pill">Có thể mượn</span>
+            </div>
 
             <div class="row g-2 small mb-3">
               <div class="col-6">Thể loại: <strong class="text-primary">{{ selectedBook.categoryName }}</strong></div>
-              <div class="col-6">Mã ISBN: <code>{{ selectedBook.isbn }}</code></div>
+              <div class="col-6">ISBN: <code>{{ selectedBook.isbn }}</code></div>
               <div class="col-6">Nhà xuất bản: <strong>{{ selectedBook.publisherName }}</strong></div>
               <div class="col-6">Năm XB: <strong>{{ selectedBook.publishYear }}</strong> ({{ selectedBook.pageCount }} trang)</div>
             </div>
 
             <p class="text-secondary small">{{ selectedBook.description }}</p>
 
-            <h6 class="fw-bold mt-4 mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Vị Trí Các Bản Sao Trong Kho:</h6>
+            <h6 class="fw-bold mt-3 mb-2">Các bản sách tại thư viện:</h6>
             <div class="table-responsive">
-              <table class="table table-sm table-bordered">
+              <table class="table table-sm table-bordered mb-0">
                 <thead class="table-light">
                   <tr>
                     <th>Mã Barcode</th>

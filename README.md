@@ -2,9 +2,21 @@
 
 > **Dự án Thực Hành Công Nghệ Phần Mềm (Software Engineering Practice)**  
 > **Kiến trúc:** Client - Server & Phân tầng (Layered Architecture)  
-> **Front-end:** Angular 21 (Standalone Components, SCSS, Bootstrap Icons)  
-> **Back-end:** .NET (ASP.NET Core Web API, EF Core, RESTful, JWT)  
-> **Database:** MySQL 8.0 (Đạt chuẩn 3NF, Khóa ngoại toàn vẹn dữ liệu)
+> **Front-end:** Angular 21 (Standalone Components, Zoneless, SCSS, Bootstrap Icons)  
+> **Back-end:** .NET 10 (ASP.NET Core Web API, EF Core, RESTful, JWT)  
+> **Database:** MySQL 8.0 (Đạt chuẩn 3NF, Khóa ngoại toàn vẹn dữ liệu, có SQLite fallback)
+
+---
+
+## 📊 Tổng Hợp Tiến Độ Đã Hoàn Thành
+
+| Hạng Mục | Trạng Thái | Chi Tiết Đã Thực Hiện |
+| :--- | :---: | :--- |
+| **1. Phân tích & Thiết kế CSDL** | ✅ Hoàn thành | Thiết kế CSDL chuẩn 3NF gồm 9 bảng (`Users`, `Readers`, `Categories`, `Publishers`, `Authors`, `Books`, `BookCopies`, `BorrowSlips`, `BorrowSlipDetails`) kèm script `Back-end/database/library_db.sql`. |
+| **2. Back-end (.NET 10 Web API)** | ✅ Hoàn thành | Xây dựng đầy đủ RESTful API: `AuthController`, `BooksController`, `ReadersController`, `BorrowController`, `DashboardController`; tích hợp BCrypt, JWT, CORS (`localhost:4200`), EF Core MySQL + SQLite fallback. |
+| **3. Front-end (Angular 21)** | ✅ Hoàn thành | Xây dựng 7 trang giao diện chuẩn Figma: Dashboard, Mượn - Trả 2 cột (Barcode), Kho & Bản sao sách, Quản lý Độc giả, Tra cứu Online, Lịch sử cá nhân, Đăng nhập/Đăng ký + nút chuyển vai trò 1-click. |
+| **4. Kết nối End-to-End** | ✅ Đã kiểm tra | Đã fix lỗi Angular Zoneless (`app.config.ts`), cấu hình `appsettings.json` & `appsettings.Development.json`, kiểm tra thông suốt API `http://localhost:5000` ↔ UI `http://localhost:4200` (HTTP 200 OK). |
+| **5. Git & Quản lý mã nguồn** | ✅ Hoàn thành | Đã tạo `.gitignore` (loại trừ `bin/`, `obj/`, `node_modules/`, `dist/`, `library.db*`) và push toàn bộ code lên nhánh `develop`. |
 
 ---
 
@@ -41,7 +53,7 @@ d:\libria-1\
 │   ├── appsettings.json           # Cấu hình kết nối MySQL và JWT Secret
 │   └── Program.cs                 # Cấu hình CORS, Dependency Injection, Fallback Database
 │
-└── README.md                      # Tài liệu hướng dẫn cài đặt và sử dụng
+└── README.md                      # Tài liệu hướng dẫn cài đặt và tổng hợp tiến độ
 ```
 
 ---
@@ -57,7 +69,7 @@ cd d:\libria-1\Back-end
 dotnet run --urls "http://localhost:5000"
 ```
 
-* API Server sẽ chạy tại: **`http://localhost:5000`**
+* API Server chạy tại: **`http://localhost:5000`**
 * Đã cấu hình CORS cho phép Front-end Angular (`http://localhost:4200`) kết nối.
 
 ### 2. Khởi chạy Front-end (Angular)
@@ -78,20 +90,18 @@ npm start
 
 1. Toàn bộ kịch bản tạo CSDL và seed dữ liệu chuẩn 3NF được lưu tại:  
    👉 `Back-end\database\library_db.sql`
-2. Mở **MySQL Workbench** hoặc **phpMyAdmin**, import hoặc chạy file `library_db.sql`.
-3. Kiểm tra thông tin kết nối trong `Back-end\appsettings.json`:
+2. Mở **MySQL Workbench**, import hoặc chạy file `library_db.sql` vào schema `library_db`.
+3. Kiểm tra thông tin kết nối trong `Back-end\appsettings.json` và `Back-end\appsettings.Development.json`:
    ```json
    "ConnectionStrings": {
      "DefaultConnection": "Server=localhost;Port=3306;Database=library_db;User=root;Password=your_password;"
    }
    ```
-4. **Cơ chế Fallback thông minh:** Khi chưa cấu hình mật khẩu MySQL, hệ thống tự động khởi tạo cơ sở dữ liệu SQLite cục bộ đầy đủ dữ liệu mẫu để bạn có thể bấm demo ngay mà không gặp lỗi.
+4. **Cơ chế Fallback thông minh:** Khi chưa cấu hình mật khẩu MySQL, hệ thống tự động khởi tạo cơ sở dữ liệu SQLite cục bộ đầy đủ dữ liệu mẫu để bạn có thể demo ngay mà không gặp lỗi.
 
 ---
 
 ## 👥 Tài Khoản Trải Nghiệm Demo
-
-Hệ thống có sẵn các tài khoản demo tương ứng với các vai trò phân quyền:
 
 | Vai Trò | Tên Đăng Nhập | Mật Khẩu | Quyền Hạn |
 | :--- | :--- | :--- | :--- |
@@ -101,25 +111,3 @@ Hệ thống có sẵn các tài khoản demo tương ứng với các vai trò 
 | **Quản Trị Viên (Admin)**| `admin` | `admin123` | Quản trị người dùng, hệ thống và xem Dashboard thống kê |
 
 > 💡 **Mẹo:** Trên thanh điều hướng Sidebar bên trái, có sẵn **nút chọn vai trò 1-click** (Thủ Thư / Độc Giả / Admin) giúp bạn kiểm thử nhanh mọi luồng giao diện mà không cần đăng xuất/đăng nhập lại.
-
----
-
-## 🎯 Hiện Thực Hóa Yêu Cầu Chức Năng (SRS)
-
-1. **FR1: Quản lý Kho & Danh mục Sách:**
-   * Quản lý thông tin Đầu sách: Tên sách, ISBN, Thể loại, Tác giả, Nhà xuất bản, Năm XB, Số trang, Ảnh bìa.
-   * Quản lý Cuốn sách (Book Copies): Quản lý theo từng mã Barcode/QR riêng biệt (`BC-CC001`, `BC-CC002`...), tình trạng (*Sẵn sàng, Đang mượn, Bảo trì, Mất*), và vị trí kệ sách.
-2. **FR2: Quản lý Độc giả:**
-   * Tự động áp dụng định mức: Học sinh tối đa **3 cuốn / 14 ngày**; Giáo viên tối đa **5 cuốn / 30 ngày**.
-   * Quản lý trạng thái thẻ (*Hoạt động, Khóa*), chức năng thu nợ phạt và gia hạn thẻ (+12 tháng).
-3. **FR3: Nghiệp vụ Mượn - Trả & Tính Phạt (Thiết kế 2 cột chuẩn Figma):**
-   * **Cột trái:** Nhập/Quét thẻ độc giả -> Tự động kiểm tra điều kiện mượn (Thẻ còn hạn? Active? Có nợ phạt không? Đã chạm định mức chưa?).
-   * **Cột phải - Lập phiếu mượn:** Quét mã vạch sách -> Tự động kiểm tra sách có "Sẵn sàng" không -> Tính ngày hẹn trả tự động theo nhóm độc giả.
-   * **Cột phải - Xử lý trả sách:** Quét mã vạch sách trả -> Tự động tính số ngày quá hạn và tiền phạt (5.000 VNĐ / ngày) -> Ghi nhận tình trạng sách (*Bình thường, Hỏng +50.000đ, Mất +100.000đ*) -> Tự động cập nhật trạng thái sách và thẻ độc giả.
-4. **FR4: Tra Cứu & Lịch Sử Cá Nhân:**
-   * Giao diện Card danh mục sách trực quan, tra cứu theo tên/tác giả/thể loại, xem số cuốn bản sao sẵn sàng còn trong kho.
-   * Độc giả theo dõi phiếu mượn, ngày hẹn trả và cảnh báo nếu có sách trễ hạn.
-5. **FR5: Dashboard Thống Kê & Báo Cáo:**
-   * 4 thẻ chỉ số nhanh (Tổng đầu sách, tổng bản sao, số độc giả, sách đang mượn, sách quá hạn).
-   * Biểu đồ tỷ lệ mượn - trả qua các tháng và cơ cấu thể loại.
-   * Bảng cảnh báo quá hạn tự động tính tiền phạt tạm tính và nút In/Xuất báo cáo.

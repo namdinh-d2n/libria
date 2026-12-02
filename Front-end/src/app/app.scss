@@ -1,7 +1,7 @@
 .sidebar {
   width: var(--sidebar-w);
   min-height: 100vh;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   z-index: 1000;
 
   &.collapsed {
@@ -10,58 +10,56 @@
 }
 
 .brand-icon {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
+}
+
+.avatar-sm {
+  width: 26px;
+  height: 26px;
+  font-size: 0.75rem;
 }
 
 .nav-link-custom {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 10px;
+  padding: 9px 12px;
   color: #475569;
   text-decoration: none;
   font-weight: 500;
-  border-radius: 10px;
-  transition: all 0.2s ease;
-  font-size: 0.92rem;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+  font-size: 0.9rem;
 
   i {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     color: #64748b;
-    transition: all 0.2s ease;
   }
 
   &:hover {
     background-color: #f1f5f9;
-    color: #1e40af;
-
-    i {
-      color: #1e40af;
-    }
+    color: var(--primary);
+    i { color: var(--primary); }
   }
 
   &.active {
-    background-color: #eff6ff;
-    color: #1e40af;
+    background-color: var(--primary-light);
+    color: var(--primary);
     font-weight: 600;
-
-    i {
-      color: #1e40af;
-    }
+    i { color: var(--primary); }
   }
 }
 
 .menu-section-label {
-  font-size: 0.72rem;
-  letter-spacing: 0.8px;
+  font-size: 0.68rem;
+  letter-spacing: 0.7px;
 }
 
 .topbar {
-  height: 64px;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  height: 56px;
 }
 
 .content-body {
-  background-color: #f8fafc;
+  background-color: var(--bg-main);
 }
