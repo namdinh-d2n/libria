@@ -69,9 +69,6 @@ export class BooksComponent implements OnInit {
   openCreateModal(): void {
     this.isEditing = false;
     this.currentBook = this.getEmptyBook();
-    if (this.categories.length > 0) this.currentBook.categoryId = this.categories[0].categoryId;
-    if (this.publishers.length > 0) this.currentBook.publisherId = this.publishers[0].publisherId;
-    if (this.authors.length > 0) this.currentBook.authorId = this.authors[0].authorId;
     this.showBookModal = true;
   }
 
@@ -91,23 +88,32 @@ export class BooksComponent implements OnInit {
       return;
     }
 
+    const payload = {
+      ...this.currentBook,
+      categoryName: this.currentBook.categoryName?.trim() || '',
+      authorName: this.currentBook.authorName?.trim() || '',
+      publisherName: this.currentBook.publisherName?.trim() || ''
+    };
+
     if (this.isEditing) {
-      this.apiService.updateBook(this.currentBook.bookId, this.currentBook).subscribe({
+      this.apiService.updateBook(this.currentBook.bookId, payload).subscribe({
         next: () => {
           this.showAlert('Cập nhật đầu sách thành công!', 'success');
           this.closeBookModal();
           this.loadData();
+          this.loadMetadata();
         },
         error: (err) => {
           this.showAlert(err.error?.message || 'Có lỗi xảy ra khi cập nhật.', 'danger');
         }
       });
     } else {
-      this.apiService.createBook(this.currentBook).subscribe({
+      this.apiService.createBook(payload).subscribe({
         next: () => {
           this.showAlert('Thêm đầu sách mới thành công!', 'success');
           this.closeBookModal();
           this.loadData();
+          this.loadMetadata();
         },
         error: (err) => {
           this.showAlert(err.error?.message || 'Có lỗi xảy ra khi thêm sách.', 'danger');
@@ -193,10 +199,10 @@ export class BooksComponent implements OnInit {
       title: '',
       isbn: '',
       description: '',
-      categoryId: 1,
-      publisherId: 1,
-      authorId: 1,
-      publishYear: 2024,
+      categoryName: '',
+      authorName: '',
+      publisherName: '',
+      publishYear: new Date().getFullYear(),
       pageCount: 200,
       imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500&auto=format&fit=crop&q=60'
     };

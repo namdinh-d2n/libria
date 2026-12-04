@@ -71,11 +71,16 @@ else
 }
 
 // Register Services
+builder.Services.AddHttpClient("Gemini", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(90);
+});
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IReaderService, ReaderService>();
 builder.Services.AddScoped<IBorrowService, BorrowService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IRagService, RagService>();
 
 // Configure JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "LibraryManagementSecretKey2026SuperSecure_123456789_LibriaApp";
@@ -124,6 +129,16 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "Libria Library Management API",
+    status = "running",
+    openApi = "/openapi/v1.json",
+    endpoints = new[] { "/api/auth", "/api/books", "/api/readers", "/api/borrow", "/api/dashboard", "/api/rag" }
+}));
+
+app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
 app.MapControllers();
 

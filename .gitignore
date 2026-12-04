@@ -1,6 +1,9 @@
 Back-end/bin/
 Back-end/obj/
 Back-end/library.db*
+Back-end/rag-index.json
 Front-end/node_modules/
 Front-end/dist/
 Front-end/.angular/
+.vs/
+Back-end/appsettings.Development.json

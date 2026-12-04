@@ -80,22 +80,29 @@ public class BookService : IBookService
 
     public async Task<BookDto> CreateBookAsync(BookCreateUpdateDto dto)
     {
-        if (await _context.Books.AnyAsync(b => b.Isbn == dto.Isbn))
+        var isbn = dto.Isbn.Trim();
+        var title = dto.Title.Trim();
+
+        if (await _context.Books.AnyAsync(b => b.Isbn == isbn))
             throw new Exception("Mã ISBN đã tồn tại trong thư viện.");
+
+        var categoryId = await ResolveCategoryIdAsync(dto.CategoryId, dto.CategoryName);
+        var publisherId = await ResolvePublisherIdAsync(dto.PublisherId, dto.PublisherName);
+        var authorId = await ResolveAuthorIdAsync(dto.AuthorId, dto.AuthorName);
 
         var book = new Book
         {
-            Isbn = dto.Isbn,
-            Title = dto.Title,
+            Isbn = isbn,
+            Title = title,
             Description = dto.Description,
-            CategoryId = dto.CategoryId,
-            PublisherId = dto.PublisherId,
-            AuthorId = dto.AuthorId,
+            CategoryId = categoryId,
+            PublisherId = publisherId,
+            AuthorId = authorId,
             PublishYear = dto.PublishYear,
             PageCount = dto.PageCount,
             ImageUrl = string.IsNullOrWhiteSpace(dto.ImageUrl)
                 ? "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500&auto=format&fit=crop&q=60"
-                : dto.ImageUrl,
+                : dto.ImageUrl.Trim(),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -121,22 +128,110 @@ public class BookService : IBookService
         var book = await _context.Books.FindAsync(id);
         if (book == null) return null;
 
-        if (await _context.Books.AnyAsync(b => b.Isbn == dto.Isbn && b.BookId != id))
+        var isbn = dto.Isbn.Trim();
+        var title = dto.Title.Trim();
+
+        if (await _context.Books.AnyAsync(b => b.Isbn == isbn && b.BookId != id))
             throw new Exception("Mã ISBN này đã được sử dụng bởi đầu sách khác.");
 
-        book.Isbn = dto.Isbn;
-        book.Title = dto.Title;
+        var categoryId = await ResolveCategoryIdAsync(dto.CategoryId, dto.CategoryName);
+        var publisherId = await ResolvePublisherIdAsync(dto.PublisherId, dto.PublisherName);
+        var authorId = await ResolveAuthorIdAsync(dto.AuthorId, dto.AuthorName);
+
+        book.Isbn = isbn;
+        book.Title = title;
         book.Description = dto.Description;
-        book.CategoryId = dto.CategoryId;
-        book.PublisherId = dto.PublisherId;
-        book.AuthorId = dto.AuthorId;
+        book.CategoryId = categoryId;
+        book.PublisherId = publisherId;
+        book.AuthorId = authorId;
         book.PublishYear = dto.PublishYear;
         book.PageCount = dto.PageCount;
         if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
-            book.ImageUrl = dto.ImageUrl;
+            book.ImageUrl = dto.ImageUrl.Trim();
 
         await _context.SaveChangesAsync();
         return await GetBookByIdAsync(id);
+    }
+
+    private async Task<int> ResolveCategoryIdAsync(int categoryId, string? categoryName)
+    {
+        if (!string.IsNullOrWhiteSpace(categoryName))
+        {
+            var normalized = categoryName.Trim();
+            var existing = await _context.Categories
+                .FirstOrDefaultAsync(c => c.CategoryName.ToLower() == normalized.ToLower());
+
+            if (existing != null)
+                return existing.CategoryId;
+
+            var created = new Category
+            {
+                CategoryName = normalized,
+                Description = string.Empty
+            };
+            _context.Categories.Add(created);
+            await _context.SaveChangesAsync();
+            return created.CategoryId;
+        }
+
+        if (categoryId > 0 && await _context.Categories.AnyAsync(c => c.CategoryId == categoryId))
+            return categoryId;
+
+        throw new Exception("Vui lòng nhập Thể loại hợp lệ.");
+    }
+
+    private async Task<int> ResolvePublisherIdAsync(int publisherId, string? publisherName)
+    {
+        if (!string.IsNullOrWhiteSpace(publisherName))
+        {
+            var normalized = publisherName.Trim();
+            var existing = await _context.Publishers
+                .FirstOrDefaultAsync(p => p.PublisherName.ToLower() == normalized.ToLower());
+
+            if (existing != null)
+                return existing.PublisherId;
+
+            var created = new Publisher
+            {
+                PublisherName = normalized,
+                Address = string.Empty
+            };
+            _context.Publishers.Add(created);
+            await _context.SaveChangesAsync();
+            return created.PublisherId;
+        }
+
+        if (publisherId > 0 && await _context.Publishers.AnyAsync(p => p.PublisherId == publisherId))
+            return publisherId;
+
+        throw new Exception("Vui lòng nhập Nhà xuất bản hợp lệ.");
+    }
+
+    private async Task<int> ResolveAuthorIdAsync(int authorId, string? authorName)
+    {
+        if (!string.IsNullOrWhiteSpace(authorName))
+        {
+            var normalized = authorName.Trim();
+            var existing = await _context.Authors
+                .FirstOrDefaultAsync(a => a.AuthorName.ToLower() == normalized.ToLower());
+
+            if (existing != null)
+                return existing.AuthorId;
+
+            var created = new Author
+            {
+                AuthorName = normalized,
+                Bio = string.Empty
+            };
+            _context.Authors.Add(created);
+            await _context.SaveChangesAsync();
+            return created.AuthorId;
+        }
+
+        if (authorId > 0 && await _context.Authors.AnyAsync(a => a.AuthorId == authorId))
+            return authorId;
+
+        throw new Exception("Vui lòng nhập Tác giả hợp lệ.");
     }
 
     public async Task<bool> DeleteBookAsync(int id)
@@ -144,7 +239,6 @@ public class BookService : IBookService
         var book = await _context.Books.Include(b => b.Copies).FirstOrDefaultAsync(b => b.BookId == id);
         if (book == null) return false;
 
-        // Kiểm tra xem có bản sao nào đang được mượn không
         if (book.Copies.Any(c => c.Status == "Đang mượn"))
             throw new Exception("Không thể xóa đầu sách vì có bản sao đang được độc giả mượn.");
 
@@ -155,15 +249,16 @@ public class BookService : IBookService
 
     public async Task<BookCopyDto> AddCopyAsync(int bookId, string barcode, string? location)
     {
-        if (await _context.BookCopies.AnyAsync(c => c.Barcode == barcode))
+        var normalizedBarcode = barcode.Trim();
+        if (await _context.BookCopies.AnyAsync(c => c.Barcode == normalizedBarcode))
             throw new Exception("Mã Barcode này đã tồn tại trong hệ thống.");
 
         var copy = new BookCopy
         {
             BookId = bookId,
-            Barcode = barcode,
+            Barcode = normalizedBarcode,
             Status = "Sẵn sàng",
-            Location = location ?? "Kệ A1"
+            Location = string.IsNullOrWhiteSpace(location) ? "Kệ A1" : location.Trim()
         };
 
         _context.BookCopies.Add(copy);

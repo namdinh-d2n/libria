@@ -20,6 +20,7 @@ public class Book
     public Publisher? Publisher { get; set; }
     public Author? Author { get; set; }
 
+    [JsonIgnore]
     public ICollection<BookCopy> Copies { get; set; } = new List<BookCopy>();
 }
 
@@ -31,7 +32,6 @@ public class BookCopy
     public string Status { get; set; } = "Sẵn sàng"; // Sẵn sàng, Đang mượn, Mất, Bảo trì
     public string? Location { get; set; } = "Kệ A1"; // Vị trí giá sách
 
-    [JsonIgnore]
     public Book? Book { get; set; }
 
     [JsonIgnore]

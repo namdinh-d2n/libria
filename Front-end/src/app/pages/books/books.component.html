@@ -156,21 +156,27 @@
 
             <div class="col-md-4">
               <label class="form-label fw-semibold">Thể loại</label>
-              <select class="form-select" [(ngModel)]="currentBook.categoryId" name="categoryId">
-                <option *ngFor="let c of categories" [ngValue]="c.categoryId">{{ c.categoryName }}</option>
-              </select>
+              <input type="text"
+                     class="form-control"
+                     [(ngModel)]="currentBook.categoryName"
+                     name="categoryName"
+                     placeholder="Nhập thể loại...">
             </div>
             <div class="col-md-4">
               <label class="form-label fw-semibold">Tác giả</label>
-              <select class="form-select" [(ngModel)]="currentBook.authorId" name="authorId">
-                <option *ngFor="let a of authors" [ngValue]="a.authorId">{{ a.authorName }}</option>
-              </select>
+              <input type="text"
+                     class="form-control"
+                     [(ngModel)]="currentBook.authorName"
+                     name="authorName"
+                     placeholder="Nhập tác giả...">
             </div>
             <div class="col-md-4">
               <label class="form-label fw-semibold">Nhà xuất bản</label>
-              <select class="form-select" [(ngModel)]="currentBook.publisherId" name="publisherId">
-                <option *ngFor="let p of publishers" [ngValue]="p.publisherId">{{ p.publisherName }}</option>
-              </select>
+              <input type="text"
+                     class="form-control"
+                     [(ngModel)]="currentBook.publisherName"
+                     name="publisherName"
+                     placeholder="Nhập nhà xuất bản...">
             </div>
 
             <div class="col-md-4">

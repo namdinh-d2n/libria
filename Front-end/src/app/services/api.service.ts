@@ -160,6 +160,39 @@ export class ApiService {
     );
   }
 
+  // --- RAG AI ASSISTANT ---
+  askRag(question: string, topK: number = 5): Observable<{
+    answer: string;
+    sources: {
+      bookId: number;
+      title: string;
+      author: string;
+      category: string;
+      availableCopies: number;
+      totalCopies: number;
+      location?: string;
+      score: number;
+    }[];
+  }> {
+    return this.http.post<{
+      answer: string;
+      sources: {
+        bookId: number;
+        title: string;
+        author: string;
+        category: string;
+        availableCopies: number;
+        totalCopies: number;
+        location?: string;
+        score: number;
+      }[];
+    }>(`${this.baseUrl}/rag/ask`, { question, topK });
+  }
+
+  reindexRag(): Observable<{ message: string; count: number }> {
+    return this.http.post<{ message: string; count: number }>(`${this.baseUrl}/rag/reindex`, {});
+  }
+
   // Fallback mocks
   private getMockDashboard(): DashboardSummary {
     return {
