@@ -10,6 +10,30 @@ public static class DbInitializer
 
         if (context.Users.Any())
         {
+            // Repair placeholder BCrypt hashes if DB was imported from library_db.sql
+            const string placeholderHash = "$2a$11$wE1/g.G7mGz5X5ePquz1fO9h7y5eH5K5J5J5J5J5J5J5J5J5J5J5J";
+            var demoPasswords = new Dictionary<string, string>
+            {
+                ["admin"] = "admin123",
+                ["thuthu01"] = "123456",
+                ["hocsinh01"] = "123456",
+                ["giaovien01"] = "123456",
+                ["hocsinh02"] = "123456"
+            };
+
+            var usersToRepair = context.Users
+                .Where(u => demoPasswords.Keys.Contains(u.Username) && u.PasswordHash == placeholderHash)
+                .ToList();
+
+            if (usersToRepair.Count > 0)
+            {
+                foreach (var u in usersToRepair)
+                {
+                    u.PasswordHash = BCrypt.Net.BCrypt.HashPassword(demoPasswords[u.Username]);
+                }
+                context.SaveChanges();
+            }
+
             return; // DB already seeded
         }
 
