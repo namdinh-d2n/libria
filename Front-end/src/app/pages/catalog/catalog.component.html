@@ -82,6 +82,7 @@
             <div class="position-relative book-cover-wrapper">
               <img [src]="book.imageUrl || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500'"
                    class="card-img-top book-img"
+                   (error)="handleImageError($event)"
                    alt="{{ book.title }}">
               <span class="badge position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill"
                     [ngClass]="book.availableCopies > 0 ? 'badge-available' : 'badge-overdue'">
@@ -133,6 +134,7 @@
           <div class="col-md-4 text-center">
             <img [src]="selectedBook.imageUrl || 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500'"
                  class="img-fluid rounded shadow-sm"
+                 (error)="handleImageError($event)"
                  alt="Cover">
           </div>
           <div class="col-md-8">
