@@ -18,6 +18,31 @@ export class ApiService {
     );
   }
 
+  getSystemHealth(): Observable<any> {
+    return this.http.get<any>('http://localhost:5000/health').pipe(
+      catchError(() => of({ status: 'unreachable', environment: 'Unknown', uptimeSeconds: 0, database: { provider: 'Unknown', connected: false }, memoryUsageMb: 0, timestamp: new Date().toISOString() }))
+    );
+  }
+
+  // --- NOTIFICATIONS ---
+  getNotifications(role: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/notifications`, { params: { role } }).pipe(
+      catchError(() => of([]))
+    );
+  }
+
+  markNotificationAsRead(id: number): Observable<any> {
+    return this.http.put(`${this.baseUrl}/notifications/${id}/read`, {}).pipe(
+      catchError(() => of({ id, isRead: true }))
+    );
+  }
+
+  markAllNotificationsAsRead(role: string): Observable<any> {
+    return this.http.put(`${this.baseUrl}/notifications/read-all`, {}, { params: { role } }).pipe(
+      catchError(() => of({}))
+    );
+  }
+
   // --- BOOKS ---
   getBooks(search?: string, categoryId?: number, authorId?: number, onlyAvailable?: boolean): Observable<Book[]> {
     let params = new HttpParams();

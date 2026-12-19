@@ -50,40 +50,39 @@
               <span>Độc giả & Thẻ</span>
             </a>
           </li>
+          <li class="nav-item" *ngIf="authService.currentUser()?.role === 'Admin'">
+            <a routerLink="/monitoring" routerLinkActive="active" class="nav-link-custom">
+              <i class="bi bi-activity"></i>
+              <span>Giám sát hệ thống</span>
+            </a>
+          </li>
         </ul>
       </ng-container>
 
       <!-- KHÔNG GIAN ĐỘC GIẢ -->
-      <div class="menu-section-label px-2 mb-2 text-uppercase text-muted fw-bold">
-        KHÔNG GIAN ĐỘC GIẢ
-      </div>
-      <ul class="nav flex-column gap-1">
-        <li class="nav-item">
-          <a routerLink="/catalog" routerLinkActive="active" class="nav-link-custom">
-            <i class="bi bi-search"></i>
-            <span>Tra cứu sách</span>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a routerLink="/my-loans" routerLinkActive="active" class="nav-link-custom">
-            <i class="bi bi-clock-history"></i>
-            <span>Lịch sử mượn</span>
-          </a>
-        </li>
-      </ul>
+      <ng-container *ngIf="authService.currentUser()?.role === 'Reader'">
+        <div class="menu-section-label px-2 mb-2 text-uppercase text-muted fw-bold">
+          KHÔNG GIAN ĐỘC GIẢ
+        </div>
+        <ul class="nav flex-column gap-1">
+          <li class="nav-item">
+            <a routerLink="/catalog" routerLinkActive="active" class="nav-link-custom">
+              <i class="bi bi-search"></i>
+              <span>Tra cứu sách</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/my-loans" routerLinkActive="active" class="nav-link-custom">
+              <i class="bi bi-clock-history"></i>
+              <span>Lịch sử mượn</span>
+            </a>
+          </li>
+        </ul>
+      </ng-container>
     </div>
 
-    <!-- Help Card & Role Switcher -->
+    <!-- Role Switcher -->
     <div class="p-3 mt-auto">
-      <div class="mint-card p-3 mb-3">
-        <div class="fw-bold text-dark small mb-1">
-          <i class="bi bi-life-preserver text-primary me-1"></i>Bạn cần hỗ trợ?
-        </div>
-        <div class="text-muted" style="font-size: 0.75rem;">
-          Hướng dẫn nghiệp vụ quét mã & quy định thư viện
-        </div>
-      </div>
-
       <div class="border-top pt-2">
         <small class="text-muted fw-semibold d-block mb-1" style="font-size: 0.72rem;">Chuyển Vai Trò Demo:</small>
         <div class="btn-group btn-group-sm w-100">
@@ -124,10 +123,34 @@
 
       <!-- Right Actions: Bell & User Badge -->
       <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-light btn-sm rounded-circle position-relative" title="Thông báo">
-          <i class="bi bi-bell"></i>
-          <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
-        </button>
+        <div class="position-relative">
+          <button class="btn btn-light btn-sm rounded-circle position-relative" title="Thông báo" (click)="toggleNotifications()">
+            <i class="bi bi-bell"></i>
+            <span *ngIf="unreadCount > 0" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+          </button>
+
+          <div *ngIf="isNotificationsOpen" class="card shadow-lg border-0 position-absolute end-0 mt-2" style="width: 320px; z-index: 1050;">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-2 border-bottom">
+              <span class="fw-bold small text-dark">Thông báo ({{ unreadCount }})</span>
+              <button *ngIf="unreadCount > 0" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.75rem;" (click)="markAllAsRead()">
+                Đánh dấu đã đọc
+              </button>
+            </div>
+            <div class="list-group list-group-flush" style="max-height: 280px; overflow-y: auto;">
+              <button *ngFor="let item of visibleNotifications"
+                      class="list-group-item list-group-item-action py-2 px-3 border-bottom"
+                      [class.bg-light]="!item.isRead"
+                      (click)="markAsRead(item.id)">
+                <div class="d-flex justify-content-between align-items-start">
+                  <span class="fw-semibold small text-dark">{{ item.title }}</span>
+                  <span *ngIf="!item.isRead" class="badge bg-primary rounded-pill" style="font-size: 0.6rem;">Mới</span>
+                </div>
+                <p class="mb-1 text-muted" style="font-size: 0.78rem;">{{ item.message }}</p>
+                <small class="text-secondary" style="font-size: 0.7rem;">{{ item.createdAt | date:'HH:mm dd/MM' }}</small>
+              </button>
+            </div>
+          </div>
+        </div>
 
         <div class="d-flex align-items-center gap-2 border rounded-pill px-3 py-1 bg-light">
           <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold">

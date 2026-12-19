@@ -28,7 +28,7 @@ interface RagSource {
   template: `
     <div class="rag-widget">
       <button class="rag-fab" (click)="toggle()" [title]="isOpen ? 'Đóng trợ lý AI' : 'Hỏi trợ lý AI Libria'">
-        <span *ngIf="!isOpen">✨ Libria</span>
+        <span *ngIf="!isOpen"><i class="bi bi-book-half me-1"></i> Trợ lý Libria</span>
         <span *ngIf="isOpen">✕</span>
       </button>
 
@@ -84,7 +84,7 @@ interface RagSource {
   styles: [`
     .rag-widget { position: fixed; bottom: 24px; right: 24px; z-index: 1000; font-family: inherit; }
     .rag-fab {
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      background: linear-gradient(135deg, #059669, #10b981);
       color: #fff; border: none; border-radius: 999px;
       padding: 12px 20px; font-weight: 600; cursor: pointer;
       box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
@@ -156,7 +156,8 @@ export class RagChatComponent {
   suggestions = [
     'Gợi ý cho tôi một vài cuốn sách hay đang có sẵn',
     'Thư viện có sách nào về lập trình hoặc công nghệ không?',
-    'Tìm sách văn học Việt Nam đang sẵn sàng để mượn'
+    'Tìm sách văn học Việt Nam đang sẵn sàng để mượn',
+    'Hướng dẫn nghiệp vụ quét mã & quy định thư viện'
   ];
 
   constructor(

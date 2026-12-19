@@ -142,6 +142,28 @@ public class RagService : IRagService
         if (string.IsNullOrWhiteSpace(question))
             return new RagAskResponse { Answer = "Vui lòng nhập câu hỏi của bạn." };
 
+        var normalizedQ = question.Trim().ToLowerInvariant();
+        if (normalizedQ.Contains("quét mã") || normalizedQ.Contains("quy định") || normalizedQ.Contains("nghiệp vụ"))
+        {
+            return new RagAskResponse
+            {
+                Answer = """
+                **Hướng dẫn nghiệp vụ quét mã & Quy định thư viện Libria:**
+
+                **1. Quy trình quét mã Mượn - Trả tại quầy:**
+                - **Bước 1 (Kiểm tra thẻ):** Quét hoặc nhập mã thẻ độc giả (VD: `DG2026001`) ở mục *Mượn - Trả* để kiểm tra trạng thái thẻ, hạn mức và nợ phạt.
+                - **Bước 2 (Quét mã sách):** Quét hoặc nhập mã vạch bản sao sách (VD: `BC-CC001`) để thêm vào giỏ mượn.
+                - **Bước 3 (Xác nhận):** Bấm **Xác Nhận Lập Phiếu Mượn** để hoàn tất; khi trả sách, chuyển sang tab **Xử Lý Trả Sách & Thu Phạt** và quét mã vạch sách cần trả.
+
+                **2. Quy định thư viện:**
+                - **Hạn mức mượn:** Học sinh tối đa **3 cuốn**, Giáo viên tối đa **5 cuốn**.
+                - **Thời hạn mượn:** Tối đa **14 ngày** kể từ ngày lập phiếu.
+                - **Phí phạt trễ hạn:** **5.000 đ/ngày/cuốn** nếu trả quá hạn (hoặc bồi thường theo tình trạng sách nếu hư hỏng/mất).
+                - **Điều kiện mượn:** Thẻ phải ở trạng thái *Hoạt động*, còn hạn sử dụng, chưa vượt hạn mức và không có nợ phạt chưa thanh toán.
+                """
+            };
+        }
+
         var apiKey = GetApiKey();
         if (string.IsNullOrWhiteSpace(apiKey))
         {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -19,11 +19,11 @@ export class CatalogComponent implements OnInit {
   selectedBook: Book | null = null;
   loading = true;
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.loadData();
-    this.apiService.getCategories().subscribe(c => this.categories = c);
+    this.apiService.getCategories().subscribe(c => { this.categories = c; this.cdr.markForCheck(); });
   }
 
   loadData(): void {
@@ -35,9 +35,11 @@ export class CatalogComponent implements OnInit {
       next: (data) => {
         this.books = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }

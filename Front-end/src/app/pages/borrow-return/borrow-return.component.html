@@ -37,16 +37,13 @@
           </button>
         </div>
 
-        <!-- Quick Pick Demo Cards -->
-        <div class="d-flex gap-2 mb-3">
-          <button class="btn btn-xs btn-outline-secondary py-1 px-2 small" (click)="cardNumberInput='DG2026001'; checkReader()">
-            Học sinh 1 (DG2026001)
-          </button>
-          <button class="btn btn-xs btn-outline-secondary py-1 px-2 small" (click)="cardNumberInput='DG2026002'; checkReader()">
-            Giáo viên (DG2026002)
-          </button>
-          <button class="btn btn-xs btn-outline-secondary py-1 px-2 small" (click)="cardNumberInput='DG2026003'; checkReader()">
-            Độc giả nợ (DG2026003)
+        <!-- Quick Pick Reader Cards -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button *ngFor="let r of readers"
+                  class="btn btn-xs btn-outline-secondary py-1 px-2 small"
+                  [class.active]="cardNumberInput === r.cardNumber"
+                  (click)="cardNumberInput = r.cardNumber; checkReader()">
+            {{ r.fullName }} ({{ r.cardNumber }})
           </button>
         </div>
 

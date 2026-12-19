@@ -18,6 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<Reader> Readers => Set<Reader>();
     public DbSet<BorrowSlip> BorrowSlips => Set<BorrowSlip>();
     public DbSet<BorrowSlipDetail> BorrowSlipDetails => Set<BorrowSlipDetail>();
+    public DbSet<NotificationItem> Notifications => Set<NotificationItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

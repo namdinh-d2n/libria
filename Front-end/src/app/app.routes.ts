@@ -6,6 +6,7 @@ import { BorrowReturnComponent } from './pages/borrow-return/borrow-return.compo
 import { CatalogComponent } from './pages/catalog/catalog.component';
 import { MyLoansComponent } from './pages/my-loans/my-loans.component';
 import { LoginComponent } from './pages/login/login.component';
+import { MonitoringComponent } from './pages/monitoring/monitoring.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
@@ -15,6 +16,7 @@ export const routes: Routes = [
   { path: 'borrow-return', component: BorrowReturnComponent },
   { path: 'catalog', component: CatalogComponent },
   { path: 'my-loans', component: MyLoansComponent },
+  { path: 'monitoring', component: MonitoringComponent },
   { path: 'login', component: LoginComponent },
   { path: '**', redirectTo: 'dashboard' }
 ];

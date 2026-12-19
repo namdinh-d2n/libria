@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
@@ -18,7 +18,8 @@ export class MyLoansComponent implements OnInit {
 
   constructor(
     private apiService: ApiService,
-    public authService: AuthService
+    public authService: AuthService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -34,15 +35,17 @@ export class MyLoansComponent implements OnInit {
       next: (data) => {
         this.slips = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
 
     if (user?.cardNumber) {
       this.apiService.getReaderByCard(user.cardNumber).subscribe({
-        next: (r) => this.readerInfo = r
+        next: (r) => { this.readerInfo = r; this.cdr.markForCheck(); }
       });
     }
   }

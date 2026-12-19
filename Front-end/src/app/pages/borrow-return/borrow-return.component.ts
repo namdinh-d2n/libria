@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -36,17 +36,22 @@ export class BorrowReturnComponent implements OnInit {
 
   // Active Slips Table
   activeSlips: BorrowSlip[] = [];
+  readers: Reader[] = [];
   slipsFilter = 'Đang mượn';
   slipsSearch = '';
 
   alertMessage = '';
   alertType: 'success' | 'danger' = 'success';
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.checkReader();
     this.loadSlips();
+    this.apiService.getReaders().subscribe((data) => {
+      this.readers = data;
+      this.cdr.markForCheck();
+    });
   }
 
   // --- READER LOOKUP & VALIDATION ---
@@ -59,6 +64,7 @@ export class BorrowReturnComponent implements OnInit {
         this.currentReader = reader;
         this.validateCurrentReader();
         this.checkingReader = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.currentReader = null;
@@ -67,6 +73,7 @@ export class BorrowReturnComponent implements OnInit {
           message: `Không tìm thấy thẻ độc giả "${this.cardNumberInput}".`
         };
         this.checkingReader = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -77,6 +84,7 @@ export class BorrowReturnComponent implements OnInit {
     this.apiService.validateBorrow(this.currentReader.cardNumber, this.selectedBarcodes).subscribe({
       next: (res: any) => {
         this.readerValidation = res;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.readerValidation = {

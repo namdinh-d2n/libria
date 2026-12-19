@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -35,7 +35,7 @@ export class BooksComponent implements OnInit {
   alertMessage = '';
   alertType: 'success' | 'danger' = 'success';
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.loadData();
@@ -53,17 +53,19 @@ export class BooksComponent implements OnInit {
       next: (data) => {
         this.books = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }
 
   loadMetadata(): void {
-    this.apiService.getCategories().subscribe(c => this.categories = c);
-    this.apiService.getPublishers().subscribe(p => this.publishers = p);
-    this.apiService.getAuthors().subscribe(a => this.authors = a);
+    this.apiService.getCategories().subscribe(c => { this.categories = c; this.cdr.markForCheck(); });
+    this.apiService.getPublishers().subscribe(p => { this.publishers = p; this.cdr.markForCheck(); });
+    this.apiService.getAuthors().subscribe(a => { this.authors = a; this.cdr.markForCheck(); });
   }
 
   openCreateModal(): void {
