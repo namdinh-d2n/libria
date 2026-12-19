@@ -18,3 +18,33 @@
     box-shadow: 0 2px 4px rgba(30, 64, 175, 0.2);
   }
 }
+
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.container-fluid,
+.row,
+.card,
+.input-group,
+.d-flex {
+  min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+  .d-flex.gap-2,
+  .d-flex.flex-wrap {
+    flex-wrap: wrap;
+  }
+
+  .input-group {
+    flex-wrap: wrap;
+  }
+
+  .input-group > .form-control,
+  .input-group > .btn {
+    width: 100%;
+  }
+}

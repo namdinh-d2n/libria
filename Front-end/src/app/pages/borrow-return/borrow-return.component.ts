@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -43,7 +42,7 @@ export class BorrowReturnComponent implements OnInit {
   alertMessage = '';
   alertType: 'success' | 'danger' = 'success';
 
-  constructor(private apiService: ApiService, private cdr: ChangeDetectorRef) {}
+  constructor(private apiService: ApiService) {}
 
   ngOnInit(): void {
     this.checkReader();
@@ -150,20 +149,14 @@ export class BorrowReturnComponent implements OnInit {
         this.lastReturnResult = res;
         this.showAlert(`Đã xử lý trả sách [${res.barcode}] thành công!`, 'success');
         this.returningBook = false;
-        this.cdr.detectChanges();
         this.loadSlips();
         if (this.currentReader) {
           this.checkReader();
         }
       },
       error: (err) => {
-        const message = err.error?.message
-          || (typeof err.error === 'string' ? err.error : '')
-          || 'Không thể trả sách. Vui lòng kiểm tra lại mã vạch.';
-        this.lastReturnResult = null;
-        this.showAlert(message, 'danger');
+        this.showAlert(err.error?.message || 'Không thể trả sách. Vui lòng kiểm tra lại mã vạch.', 'danger');
         this.returningBook = false;
-        this.cdr.detectChanges();
       }
     });
   }

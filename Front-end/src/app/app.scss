@@ -84,4 +84,40 @@
 
 .content-body {
   background-color: var(--bg-main);
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.main-wrapper {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (max-width: 575.98px) {
+  .topbar {
+    height: 56px;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  .topbar > .d-flex.align-items-center.gap-3 {
+    gap: 0.25rem !important;
+  }
+
+  .topbar .d-flex.align-items-center.gap-3:last-child {
+    gap: 0.25rem !important;
+  }
+
+  .topbar .border.rounded-pill {
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+  }
+
+  .topbar .btn-outline-danger {
+    display: none;
+  }
+
+  .table-responsive {
+    max-width: 100%;
+  }
 }

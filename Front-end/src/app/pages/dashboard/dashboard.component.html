@@ -23,10 +23,6 @@
     <p class="mt-2 text-muted">Đang tải dữ liệu báo cáo...</p>
   </div>
 
-  <div *ngIf="!loading && !summary" class="alert alert-danger text-center py-4">
-    Không thể tải dữ liệu dashboard. Vui lòng kiểm tra API Back-end và nhấn "Làm mới".
-  </div>
-
   <div *ngIf="!loading && summary">
     <!-- 4 Main KPI Cards -->
     <div class="row g-3 mb-4">

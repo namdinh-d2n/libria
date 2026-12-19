@@ -18,11 +18,14 @@ builder.Services.AddControllers()
     });
 
 // Configure CORS for Angular Frontend
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? new[] { "http://localhost:4200", "http://127.0.0.1:4200", "http://localhost", "http://localhost:80" };
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngularApp", policy =>
     {
-        policy.WithOrigins("http://localhost:4200", "http://127.0.0.1:4200")
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -130,15 +133,57 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 
+var startTime = DateTime.UtcNow;
+
+// Basic HTTP request monitoring middleware
+app.Use(async (context, next) =>
+{
+    var sw = System.Diagnostics.Stopwatch.StartNew();
+    await next();
+    sw.Stop();
+    app.Logger.LogInformation(
+        "[MONITOR] {Method} {Path} -> {StatusCode} ({ElapsedMs} ms)",
+        context.Request.Method,
+        context.Request.Path,
+        context.Response.StatusCode,
+        sw.ElapsedMilliseconds);
+});
+
 app.MapGet("/", () => Results.Ok(new
 {
     service = "Libria Library Management API",
     status = "running",
+    environment = app.Environment.EnvironmentName,
     openApi = "/openapi/v1.json",
-    endpoints = new[] { "/api/auth", "/api/books", "/api/readers", "/api/borrow", "/api/dashboard", "/api/rag" }
+    endpoints = new[] { "/api/auth", "/api/books", "/api/readers", "/api/borrow", "/api/dashboard", "/api/rag", "/health" }
 }));
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+app.MapGet("/health", async (AppDbContext db) =>
+{
+    bool dbConnected = false;
+    try
+    {
+        dbConnected = await db.Database.CanConnectAsync();
+    }
+    catch
+    {
+        dbConnected = false;
+    }
+
+    return Results.Ok(new
+    {
+        status = dbConnected ? "healthy" : "degraded",
+        environment = app.Environment.EnvironmentName,
+        uptimeSeconds = Math.Round((DateTime.UtcNow - startTime).TotalSeconds, 1),
+        database = new
+        {
+            provider = isMySqlAvailable ? "MySQL" : "SQLite",
+            connected = dbConnected
+        },
+        memoryUsageMb = Math.Round(GC.GetTotalMemory(false) / 1024.0 / 1024.0, 2),
+        timestamp = DateTime.UtcNow
+    });
+});
 
 app.MapControllers();
 

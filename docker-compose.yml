@@ -1,0 +1,51 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: libria-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password_123}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-library_db}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_password_123}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./Back-end
+      dockerfile: Dockerfile
+    container_name: libria-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__DefaultConnection: "Server=db;Port=3306;Database=${MYSQL_DATABASE:-library_db};User=root;Password=${MYSQL_ROOT_PASSWORD:-root_password_123};"
+      Jwt__Key: ${JWT_KEY:-LibraryManagementSecretKey2026SuperSecure_123456789_LibriaApp}
+      Jwt__Issuer: ${JWT_ISSUER:-LibraryApi}
+      Jwt__Audience: ${JWT_AUDIENCE:-LibraryApp}
+      Gemini__ApiKey: ${GEMINI_API_KEY:-}
+    ports:
+      - "5000:8080"
+
+  frontend:
+    build:
+      context: ./Front-end
+      dockerfile: Dockerfile
+    container_name: libria-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+
+volumes:
+  mysql_data:
